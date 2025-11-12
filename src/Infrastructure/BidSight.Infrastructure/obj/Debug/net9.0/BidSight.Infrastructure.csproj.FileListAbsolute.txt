@@ -1,0 +1,11 @@
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\bin\Debug\net9.0\BidSight.Infrastructure.deps.json
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\bin\Debug\net9.0\BidSight.Infrastructure.dll
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\bin\Debug\net9.0\BidSight.Infrastructure.pdb
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\BidSight.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\BidSight.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\BidSight.Infrastructure.AssemblyInfo.cs
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\BidSight.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\BidSight.Infrastructure.dll
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\refint\BidSight.Infrastructure.dll
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\BidSight.Infrastructure.pdb
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Infrastructure\BidSight.Infrastructure\obj\Debug\net9.0\ref\BidSight.Infrastructure.dll

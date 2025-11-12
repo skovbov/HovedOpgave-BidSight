@@ -1,0 +1,12 @@
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\bin\Debug\net9.0\BidSight.ServiceDefaults.deps.json
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\bin\Debug\net9.0\BidSight.ServiceDefaults.dll
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\bin\Debug\net9.0\BidSight.ServiceDefaults.pdb
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\BidSight.ServiceDefaults.csproj.AssemblyReference.cache
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\BidSight.ServiceDefaults.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\BidSight.ServiceDefaults.AssemblyInfoInputs.cache
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\BidSight.ServiceDefaults.AssemblyInfo.cs
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\BidSight.ServiceDefaults.csproj.CoreCompileInputs.cache
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\BidSight.ServiceDefaults.dll
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\refint\BidSight.ServiceDefaults.dll
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\BidSight.ServiceDefaults.pdb
+C:\Users\skovb\source\repos\rasko-hovedopgave\BidSight.ServiceDefaults\obj\Debug\net9.0\ref\BidSight.ServiceDefaults.dll

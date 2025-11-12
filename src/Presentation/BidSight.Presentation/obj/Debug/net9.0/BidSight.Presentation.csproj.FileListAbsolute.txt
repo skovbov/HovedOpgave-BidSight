@@ -1,0 +1,11 @@
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\bin\Debug\net9.0\BidSight.Presentation.deps.json
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\bin\Debug\net9.0\BidSight.Presentation.dll
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\bin\Debug\net9.0\BidSight.Presentation.pdb
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\BidSight.Presentation.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\BidSight.Presentation.AssemblyInfoInputs.cache
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\BidSight.Presentation.AssemblyInfo.cs
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\BidSight.Presentation.csproj.CoreCompileInputs.cache
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\BidSight.Presentation.dll
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\refint\BidSight.Presentation.dll
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\BidSight.Presentation.pdb
+C:\Users\skovb\Source\Repos\rasko-hovedopgave\src\Presentation\BidSight.Presentation\obj\Debug\net9.0\ref\BidSight.Presentation.dll
