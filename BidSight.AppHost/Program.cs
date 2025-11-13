@@ -1,5 +1,9 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddProject<Projects.BidSight_Web>("web");
+var api = builder.AddProject<Projects.BidSight_Api>("api");
+
+builder.AddProject<Projects.BidSight_Web>("web")
+    .WithReference(api)
+    .WaitFor(api);
 
 builder.Build().Run();
