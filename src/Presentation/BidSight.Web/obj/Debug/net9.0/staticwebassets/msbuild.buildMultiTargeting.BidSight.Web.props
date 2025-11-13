@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\BidSight.Web.props" />
-</Project>
