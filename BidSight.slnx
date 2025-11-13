@@ -18,6 +18,7 @@
     <Project Path="src/Presentation/BidSight.Web/BidSight.Web.csproj" />
   </Folder>
   <Folder Name="/src/Tests/">
+    <Project Path="src/Tests/BidSight.IntegrationTest/BidSight.IntegrationTest.csproj" />
     <Project Path="src/Tests/BidSight.UnitTest/BidSight.UnitTest.csproj" />
   </Folder>
   <Project Path="BidSight.AppHost/BidSight.AppHost.csproj" />

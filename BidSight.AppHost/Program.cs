@@ -1,9 +1,16 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var api = builder.AddProject<Projects.BidSight_Api>("api");
+ var postgres = builder.AddPostgres("BidSightDb");
 
-builder.AddProject<Projects.BidSight_Web>("web")
-    .WithReference(api)
-    .WaitFor(api);
+ var readModel = postgres.AddDatabase("BidSightReadModel");
+ var eventStore = postgres.AddDatabase("BidSightEventStore");
+
+var api = builder.AddProject<Projects.BidSight_Api>("api")
+     .WithReference(readModel)
+     .WithReference(eventStore);
+
+ builder.AddProject<Projects.BidSight_Web>("web")
+     .WithReference(api)
+     .WaitFor(api);
 
 builder.Build().Run();

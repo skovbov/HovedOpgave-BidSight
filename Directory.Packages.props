@@ -3,7 +3,14 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Akka" Version="1.5.55" />
+    <PackageVersion Include="Akka.Cluster.Sharding" Version="1.5.55" />
+    <PackageVersion Include="Akka.Hosting" Version="1.5.55.1" />
+    <PackageVersion Include="Akka.Persistence" Version="1.5.55" />
+    <PackageVersion Include="Akka.Persistence.Sql" Version="1.5.55.1" />
+    <PackageVersion Include="Akka.Streams" Version="1.5.55" />
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.0.0" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="13.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="9.0.0" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="9.0.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.9.0" />
