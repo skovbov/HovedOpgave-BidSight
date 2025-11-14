@@ -11,7 +11,6 @@
   </Folder>
   <Folder Name="/src/Infrastructure/">
     <Project Path="src/Infrastructure/BidSight.Infrastructure/BidSight.Infrastructure.csproj" />
-    <Project Path="src/Infrastructure/BidSight.Persistence/BidSight.Persistence.csproj" />
   </Folder>
   <Folder Name="/src/Presentation/">
     <Project Path="src/Presentation/BidSight.Api/BidSight.Api.csproj" />

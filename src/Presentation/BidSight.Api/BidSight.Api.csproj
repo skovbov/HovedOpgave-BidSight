@@ -17,7 +17,6 @@
     <ProjectReference Include="..\..\Core\BidSight.Application\BidSight.Application.csproj" />
     <ProjectReference Include="..\..\Core\BidSight.Domain\BidSight.Domain.csproj" />
     <ProjectReference Include="..\..\Infrastructure\BidSight.Infrastructure\BidSight.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\Infrastructure\BidSight.Persistence\BidSight.Persistence.csproj" />
   </ItemGroup>
 
   <ItemGroup>
