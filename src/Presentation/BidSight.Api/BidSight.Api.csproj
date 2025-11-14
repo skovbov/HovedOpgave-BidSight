@@ -5,8 +5,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Akka" />
     <PackageReference Include="Akka.Hosting" />
+    <PackageReference Include="Akka.Logger.Extensions.Logging" />
+    <PackageReference Include="Akka.Persistence.Sql.Hosting" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Npgsql" />
   </ItemGroup>
 
   <ItemGroup>

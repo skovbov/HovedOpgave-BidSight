@@ -5,10 +5,6 @@
   </ItemGroup>
   
   <ItemGroup>
-    <Folder Include="Actors\" />
-  </ItemGroup>
-  
-  <ItemGroup>
     <PackageReference Include="Akka" />
     <PackageReference Include="Akka.Cluster.Sharding" />
     <PackageReference Include="Akka.Persistence" />

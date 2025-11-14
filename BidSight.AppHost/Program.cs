@@ -1,3 +1,5 @@
+using Aspire.Hosting;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
  var postgres = builder.AddPostgres("BidSightDb");
@@ -5,9 +7,10 @@ var builder = DistributedApplication.CreateBuilder(args);
  var readModel = postgres.AddDatabase("BidSightReadModel");
  var eventStore = postgres.AddDatabase("BidSightEventStore");
 
-var api = builder.AddProject<Projects.BidSight_Api>("api")
+ var api = builder.AddProject<Projects.BidSight_Api>("api")
      .WithReference(readModel)
-     .WithReference(eventStore);
+     .WithReference(eventStore)
+     .WaitFor(eventStore);
 
  builder.AddProject<Projects.BidSight_Web>("web")
      .WithReference(api)
