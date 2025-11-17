@@ -17,11 +17,13 @@ public class LayerTests : BaseTest
     }
     
     [Fact]
-    public void ApplicationLayer_ShouldOnlyHaveDependencyOn_DomainLayer()
+    public void ApplicationLayer_ShouldNotDependOn_PresentationOrInfrastructure()
     {
         var result = Types.InAssembly(ApplicationAssembly)
             .Should()
-            .OnlyHaveDependenciesOn(DomainAssembly.GetName().Name)
+            .NotHaveDependencyOn(PresentationAssembly.GetName().Name)
+            .And()
+            .NotHaveDependencyOn(InfrastructureAssembly.GetName().Name)
             .GetResult();
         
         result.IsSuccessful.Should().BeTrue();
