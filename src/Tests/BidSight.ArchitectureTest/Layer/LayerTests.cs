@@ -10,18 +10,24 @@ public class LayerTests : BaseTest
     {
         var result = Types.InAssembly(DomainAssembly)
             .Should()
-            .NotHaveDependencyOnAny()
+            .NotHaveDependencyOn(PresentationAssembly.GetName().Name)
+            .And()
+            .NotHaveDependencyOn(InfrastructureAssembly.GetName().Name)
+            .And()
+            .NotHaveDependencyOn(ApplicationAssembly.GetName().Name)
             .GetResult();
         
         result.IsSuccessful.Should().BeTrue();
     }
     
     [Fact]
-    public void ApplicationLayer_ShouldOnlyHaveDependencyOn_DomainLayer()
+    public void ApplicationLayer_ShouldNotDependOn_PresentationOrInfrastructure()
     {
         var result = Types.InAssembly(ApplicationAssembly)
             .Should()
-            .OnlyHaveDependenciesOn(DomainAssembly.GetName().Name)
+            .NotHaveDependencyOn(PresentationAssembly.GetName().Name)
+            .And()
+            .NotHaveDependencyOn(InfrastructureAssembly.GetName().Name)
             .GetResult();
         
         result.IsSuccessful.Should().BeTrue();
@@ -34,6 +40,7 @@ public class LayerTests : BaseTest
             .Should()
             .NotHaveDependencyOn(PresentationAssembly.GetName().Name)
             .GetResult();
+        
         result.IsSuccessful.Should().BeTrue();
     }
 }
