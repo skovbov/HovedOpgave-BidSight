@@ -11,13 +11,14 @@
   </Folder>
   <Folder Name="/src/Infrastructure/">
     <Project Path="src/Infrastructure/BidSight.Infrastructure/BidSight.Infrastructure.csproj" />
-    <Project Path="src/Infrastructure/BidSight.Persistence/BidSight.Persistence.csproj" />
   </Folder>
   <Folder Name="/src/Presentation/">
     <Project Path="src/Presentation/BidSight.Api/BidSight.Api.csproj" />
     <Project Path="src/Presentation/BidSight.Web/BidSight.Web.csproj" />
   </Folder>
   <Folder Name="/src/Tests/">
+    <Project Path="src/Tests/BidSight.ArchitectureTest/BidSight.ArchitectureTest.csproj" />
+    <Project Path="src/Tests/BidSight.IntegrationTest/BidSight.IntegrationTest.csproj" />
     <Project Path="src/Tests/BidSight.UnitTest/BidSight.UnitTest.csproj" />
   </Folder>
   <Project Path="BidSight.AppHost/BidSight.AppHost.csproj" />
