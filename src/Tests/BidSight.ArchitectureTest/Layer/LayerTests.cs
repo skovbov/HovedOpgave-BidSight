@@ -10,7 +10,11 @@ public class LayerTests : BaseTest
     {
         var result = Types.InAssembly(DomainAssembly)
             .Should()
-            .NotHaveDependencyOnAny()
+            .NotHaveDependencyOn(PresentationAssembly.GetName().Name)
+            .And()
+            .NotHaveDependencyOn(InfrastructureAssembly.GetName().Name)
+            .And()
+            .NotHaveDependencyOn(ApplicationAssembly.GetName().Name)
             .GetResult();
         
         result.IsSuccessful.Should().BeTrue();
@@ -36,6 +40,7 @@ public class LayerTests : BaseTest
             .Should()
             .NotHaveDependencyOn(PresentationAssembly.GetName().Name)
             .GetResult();
+        
         result.IsSuccessful.Should().BeTrue();
     }
 }
