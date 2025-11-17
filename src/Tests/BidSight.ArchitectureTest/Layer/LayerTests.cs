@@ -6,32 +6,24 @@ namespace BidSight.ArchitectureTest.Layer;
 public class LayerTests : BaseTest
 {
     [Fact]
-    public void DomainLayer_Should_NotHaveDependencyOnApplication()
+    public void DomainLayer_Should_NotHaveAnyDependencies()
     {
         var result = Types.InAssembly(DomainAssembly)
             .Should()
-            .NotHaveDependencyOn(ApplicationAssembly.GetName().Name)
+            .NotHaveDependencyOnAny()
             .GetResult();
+        
         result.IsSuccessful.Should().BeTrue();
     }
     
     [Fact]
-    public void DomainLayer_ShouldNotHaveDependencyOn_InfrastructureLayer()
-    {
-        var result = Types.InAssembly(DomainAssembly)
-            .Should()
-            .NotHaveDependencyOn(InfrastructureAssembly.GetName().Name)
-            .GetResult();
-        result.IsSuccessful.Should().BeTrue();
-    }
-    
-    [Fact]
-    public void ApplicationLayer_ShouldNotHaveDependencyOn_InfrastructureLayer()
+    public void ApplicationLayer_ShouldOnlyHaveDependencyOn_DomainLayer()
     {
         var result = Types.InAssembly(ApplicationAssembly)
             .Should()
-            .NotHaveDependencyOn(InfrastructureAssembly.GetName().Name)
+            .OnlyHaveDependenciesOn(DomainAssembly.GetName().Name)
             .GetResult();
+        
         result.IsSuccessful.Should().BeTrue();
     }
     
