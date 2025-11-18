@@ -6,13 +6,14 @@ using Akka.Streams.Kafka.Dsl;
 using Akka.Streams.Kafka.Messages;
 using Akka.Streams.Kafka.Helpers;
 using Akka.Streams.Kafka.Settings;
+using BidSight.Infrastructure.Storage;
 using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
 namespace BidSight.Infrastructure;
 
-public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration configuration) : IHostedService
+public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration configuration, IS3DocumentService s3DocumentService) : IHostedService
 {
     private Task<Done>? kafkaCompletion;
     private IControl? kafkaControl;
@@ -35,6 +36,7 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
                 //TODO Tilføj logging
                 
                 //TODO Hent dokument fra s3 bucket
+                //s3DocumentService.GetDocumentAsync(documentId);
                 
                 //TODO Send videre til orchestrator for at handle message
                 
