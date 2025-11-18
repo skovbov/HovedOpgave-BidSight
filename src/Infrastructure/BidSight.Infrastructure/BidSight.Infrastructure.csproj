@@ -5,4 +5,9 @@
     <ProjectReference Include="..\..\Core\BidSight.Domain\BidSight.Domain.csproj" />
   </ItemGroup>
   
+  <ItemGroup>
+    <PackageReference Include="Akka.Streams.Kafka" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+  </ItemGroup>
+  
 </Project>
