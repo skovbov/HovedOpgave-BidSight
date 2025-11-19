@@ -3,6 +3,7 @@ using Akka.Hosting;
 using Akka.Persistence.Sql.Config;
 using Akka.Persistence.Sql.Hosting;
 using BidSight.Application.Actors;
+using BidSight.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +22,7 @@ builder.Services.AddAkka("ActorSystem", configurationBuilder =>
         })
         .WithSqlPersistence(
             connectionString: builder.Configuration.GetConnectionString("BidSightEventStore"),
-            providerName: "ProviderName.PostgreSQL",
+            providerName: LinqToDB.ProviderName.PostgreSQL,
             autoInitialize: true,
             tagStorageMode: TagMode.Both
             )
@@ -31,6 +32,8 @@ builder.Services.AddAkka("ActorSystem", configurationBuilder =>
             system.ActorOf(Props.Create(() => new TestActor()), "test");
         });
 });
+
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
