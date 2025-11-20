@@ -9,8 +9,3 @@ data:
   Kafka__BootstrapServer: "backoffice-kafka-service:9092"
   S3__ServiceUrl: "backoffice-minio-service:9000"
   S3__Topic: "dds-bids"
-  
-  
-
-  
-    
