@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bidsight-api
+data:
+  Postgres__Host: "backoffice-postgres-service",
+  Postgres__Port: "5432",
+  Postgres__Database: "BidSightEventStore"
+  
+    
