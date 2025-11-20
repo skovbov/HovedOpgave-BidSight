@@ -24,7 +24,7 @@ spec:
               protocol: TCP
           envFrom:
             - configMapRef:
-                 name: bidsight-api-configmap
+                name: bidsight-api-configmap
           env:
             - name: Postgres__Password
               valueFrom:
@@ -37,14 +37,14 @@ spec:
                   name: backoffice-postgres-secret
                   key: username
             - name: S3__AccessKeyId
-                valueFrom:
-                    secretKeyRef:
-                    name: backoffice-minio-secret
-                    key: accesskey
+              valueFrom:
+                secretKeyRef:
+                  name: backoffice-minio-secret
+                  key: accesskey
             - name: S3__SecretAccessKey
-                valueFrom:
-                    secretKeyRef:
-                    name: backoffice-minio-secret
-                    key: secretkey
+              valueFrom:
+                secretKeyRef:
+                  name: backoffice-minio-secret
+                  key: secretkey
       imagePullSecrets:
         - name: raskohovedopgaveazurecrio-auth  
