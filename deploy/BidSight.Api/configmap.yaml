@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bidsight-api-configmap
+data:
+  Postgres__Host: "backoffice-postgres-service"
+  Postgres__Port: "5432"
+  Postgres__Database: "BidSightEventStore"
+  Kafka__BootstrapServer: "backoffice-kafka-service:9092"
+  S3__ServiceUrl: "backoffice-minio-service:9000"
+  S3__Topic: "dds-bids"

@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bidsight-api-deployment
+  labels:
+    app: bidsight-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bidsight-api
+  template:
+    metadata:
+      name: bidsight-api
+      labels:
+        app: bidsight-api
+    spec:
+      containers:
+        - name: bidsight-api
+          image: raskohovedopgave.azurecr.io/bidsight-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                 name: bidsight-api-configmap
+          env:
+            - name: Postgres__Password
+              valueFrom:
+                secretKeyRef:
+                  name: backoffice-postgres-secret
+                  key: password
+            -name: Postgres__Username
+              valueFrom:
+                secretKeyRef:
+                  name: backoffice-postgres-secret
+                  key: username
+            - name: S3__AccessKeyId
+                valueFrom:
+                    secretKeyRef:
+                    name: backoffice-minio-secret
+                    key: accesskey
+            - name: S3__SecretAccessKey
+                valueFrom:
+                    secretKeyRef:
+                    name: backoffice-minio-secret
+                    key: secretkey
+      imagePullSecrets:
+        - name: raskohovedopgaveazurecrio-auth  

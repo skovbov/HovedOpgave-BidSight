@@ -1,10 +1,13 @@
-using Aspire.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
- var postgres = builder.AddPostgres("BidSightDb");
 
- var readModel = postgres.AddDatabase("BidSightReadModel");
+var postgres = builder.AddPostgres("BidSightDb")
+    .WithHostPort(5432)
+    .WithEnvironment("POSTGRES_USER", builder.Configuration["Postgres:Username"])
+    .WithEnvironment("POSTGRES_PASSWORD", builder.Configuration["Postgres:Password"]);
+
+ var readModel = postgres.AddDatabase("BidSightReadModel") ;
  var eventStore = postgres.AddDatabase("BidSightEventStore");
 
  var api = builder.AddProject<Projects.BidSight_Api>("api")

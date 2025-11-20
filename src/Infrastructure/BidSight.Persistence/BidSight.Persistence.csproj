@@ -1,8 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  
-  <ItemGroup>
-    <ProjectReference Include="..\..\Core\BidSight.Application\BidSight.Application.csproj" />
-    <ProjectReference Include="..\..\Core\BidSight.Domain\BidSight.Domain.csproj" />
-  </ItemGroup>
-  
-</Project>
