@@ -44,7 +44,7 @@ spec:
             - name: S3__SecretAccessKey
               valueFrom:
                 secretKeyRef:
-                 name: backoffice-minio-secret
-                 key: secretkey
+                  name: backoffice-minio-secret
+                  key: secretkey
       imagePullSecrets:
         - name: raskohovedopgaveazurecrio-auth  
