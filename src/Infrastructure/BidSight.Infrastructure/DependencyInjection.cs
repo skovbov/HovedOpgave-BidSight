@@ -5,6 +5,7 @@ using Akka.Persistence.Sql.Hosting;
 using Amazon.S3;
 using BidSight.Application.Actors;
 using BidSight.Infrastructure.Configuration;
+using BidSight.Infrastructure.Configuration.S3;
 using BidSight.Infrastructure.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,7 +43,7 @@ public static class DependencyInjection
         });
         
         services.AddHostedService<KafkaConsumerService>();
-        services.AddAWSService<IAmazonS3>(configuration.GetAWSOptions());
+        services.AddS3Storage(configuration);
         services.AddSingleton<IS3DocumentService, S3DocumentService>();
         
         return services;
