@@ -31,7 +31,7 @@ spec:
                 secretKeyRef:
                   name: backoffice-postgres-secret
                   key: password
-            -name: Postgres__Username
+            - name: Postgres__Username
               valueFrom:
                 secretKeyRef:
                   name: backoffice-postgres-secret
