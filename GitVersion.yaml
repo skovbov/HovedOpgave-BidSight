@@ -1,0 +1,26 @@
+mode: ContinuousDeployment
+next-version: 1.0.1
+
+branches:
+  main:
+    regex: ^main$
+    increment: patch
+    prevent-increment-of-merged-branch-version: true
+
+  feature:
+    regex: ^feature[/-]
+    increment: minor
+    tag: alpha
+
+  hotfix:
+    regex: ^hotfix[/-]
+    increment: patch
+
+  release:
+    regex: ^release[/-]
+    increment: none
+
+  other:
+    regex: .*
+    increment: patch
+    tag: ''
