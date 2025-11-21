@@ -15,7 +15,7 @@ permissions:
 
 env:
   registry: raskohovedopgave.azurecr.io
-  image: bidssight-api
+  image: bidsight-api
   dockerfile: ./src/Presentation/BidSight.Api/Dockerfile
   
 jobs:
