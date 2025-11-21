@@ -11,16 +11,20 @@ branches:
     regex: ^feature[/-]
     increment: minor
     tag: alpha
+    source-branches: ['main']
 
   hotfix:
     regex: ^hotfix[/-]
     increment: patch
+    source-branches: ['main']
 
   release:
     regex: ^release[/-]
     increment: none
+    source-branches: ['main']
 
   other:
     regex: .*
     increment: patch
     tag: ''
+    source-branches: ['main']

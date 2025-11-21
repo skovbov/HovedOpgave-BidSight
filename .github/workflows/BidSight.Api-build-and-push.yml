@@ -43,23 +43,31 @@ jobs:
         run: |
           echo "Version: ${{ steps.gitversion.outputs.semVer }}"
 
-      - name: Login to registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.registry }}
-          username: ${{ secrets.TOKEN_USERNAME }}
-          password: ${{ secrets.TOKEN_PASSWORD }}
-
-      - name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          file: ${{ env.dockerfile }}
-          context: .
-          push: true
-          tags: |
-            ${{ env.registry }}/${{ env.image }}:${{ steps.gitversion.outputs.semVer }}
+#      - name: Login to registry
+#        uses: docker/login-action@v3
+#        with:
+#          registry: ${{ env.registry }}
+#          username: ${{ secrets.TOKEN_USERNAME }}
+#          password: ${{ secrets.TOKEN_PASSWORD }}
+#
+#      - name: Build and push
+#        uses: docker/build-push-action@v6
+#        with:
+#          file: ${{ env.dockerfile }}
+#          context: .
+#          push: true
+#          tags: |
+#            ${{ env.registry }}/${{ env.image }}:${{ steps.gitversion.outputs.semVer }}
 
       - name: Update deployment.yaml with new version
         run: |
           NEW_VERSION=${{ steps.gitversion.outputs.semVer }}
-          sed -i "s#\(image: raskohovedopgave.azurecr.io/bidssight-api:\).*#\1$NEW_VERSION#" ./deploy/deployment.yaml
+          sed -i "s#\(image: raskohovedopgave.azurecr.io/bidssight-api:\).*#\1$NEW_VERSION#" ./deploy/BidSight.Api/deployment.yaml
+          
+      - name: Commit and push deployment.yaml
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ./deploy/BidSight.Api/deployment.yaml
+          git diff --staged --quiet || git commit -m "chore: update deployment to version ${{ steps.gitversion.outputs.semVer }} [skip ci]"
+          git push
