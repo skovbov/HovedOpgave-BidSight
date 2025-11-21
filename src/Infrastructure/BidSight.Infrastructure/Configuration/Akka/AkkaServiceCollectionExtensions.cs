@@ -3,6 +3,7 @@ using Akka.Event;
 using Akka.Hosting;
 using Akka.Persistence.Sql.Config;
 using Akka.Persistence.Sql.Hosting;
+using Akka.Streams.Kafka.Settings;
 using BidSight.Application.Actors;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +29,7 @@ public static class AkkaServiceCollectionExtensions
                     setup.LogLevel = LogLevel.DebugLevel;
                     setup.AddLoggerFactory(); 
                 })
+                .AddHocon(KafkaExtensions.DefaultSettings, HoconAddMode.Append)
                 .WithSqlPersistence(
                     connectionString: postgresSettings.GetConnectionString(),
                     providerName: LinqToDB.ProviderName.PostgreSQL,
