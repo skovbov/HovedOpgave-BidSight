@@ -20,7 +20,11 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
     
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        var committerSettings = CommitterSettings.Create(actorSystem);
+        var committerSettings = CommitterSettings.Create(actorSystem)
+            .WithMaxBatch(100)
+            .WithMaxInterval(TimeSpan.FromSeconds(5))
+            .WithParallelism(1)
+            .WithCommitWhen(CommitWhen.OffsetFirstObserved.Instance);
         
         var consumerSettings = ConsumerSettings<string, string>
             .Create(actorSystem, Deserializers.Utf8, Deserializers.Utf8)
