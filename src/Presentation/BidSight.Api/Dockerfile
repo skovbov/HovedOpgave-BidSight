@@ -11,7 +11,6 @@ COPY ["src/Presentation/BidSight.Api/BidSight.Api.csproj", "src/Presentation/Bid
 COPY ["src/Core/BidSight.Application/BidSight.Application.csproj", "src/Core/BidSight.Application/"]
 COPY ["src/Core/BidSight.Domain/BidSight.Domain.csproj", "src/Core/BidSight.Domain/"]
 COPY ["src/Infrastructure/BidSight.Infrastructure/BidSight.Infrastructure.csproj", "src/Infrastructure/BidSight.Infrastructure/"]
-COPY ["src/Infrastructure/BidSight.Persistence/BidSight.Persistence.csproj", "src/Infrastructure/BidSight.Persistence/"]
 RUN dotnet restore "src/Presentation/BidSight.Api/BidSight.Api.csproj"
 COPY . .
 WORKDIR "/src/src/Presentation/BidSight.Api"
