@@ -66,7 +66,7 @@ jobs:
       - name: Update deployment.yaml with new version
         run: |
           NEW_VERSION=${{ steps.gitversion.outputs.semVer }}
-          sed -i "s#\(image: raskohovedopgave.azurecr.io/bidssight-api:\).*#\1$NEW_VERSION#" ./deploy/BidSight.Api/deployment.yaml
+          sed -i "s#\(image: raskohovedopgave.azurecr.io/bidsight-api:\).*#\1$NEW_VERSION#" ./deploy/BidSight.Api/deployment.yaml
           
       - name: Commit and push deployment.yaml
         run: |
