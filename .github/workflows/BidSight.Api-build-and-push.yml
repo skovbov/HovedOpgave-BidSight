@@ -10,6 +10,9 @@ on:
      - "src/Infrastructure/**"
      - "src/Core/**"
 
+permissions:
+  contents: write
+
 env:
   registry: raskohovedopgave.azurecr.io
   image: bidssight-api
