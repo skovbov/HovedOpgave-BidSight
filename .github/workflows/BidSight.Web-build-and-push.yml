@@ -1,4 +1,4 @@
-name: BidSight.Api - Build & Push
+name: BidSight.Web - Build & Push
 
 on:
   workflow_dispatch:
