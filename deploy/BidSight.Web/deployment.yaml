@@ -1,0 +1,26 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bidsight-web-deployment
+  labels:
+    app: bidsight-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bidsight-web
+  template:
+    metadata:
+      name: bidsight-web
+      labels:
+        app: bidsight-web
+    spec:
+      containers:
+        - name: bidsight-web
+          image: raskohovedopgave.azurecr.io/bidsight-web:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+      imagePullSecrets:
+        - name: raskohovedopgaveazurecrio-auth  
