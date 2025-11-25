@@ -64,12 +64,12 @@ jobs:
       - name: Update db-init-job.yaml with new version
         run: |
           NEW_VERSION=${{ steps.gitversion.outputs.semVer }}
-          sed -i "s#\(image: raskohovedopgave.azurecr.io/bidsight-db-init:\).*#\1$NEW_VERSION#" ./deploy/jobs/db-init-job.yaml
+          sed -i "s#\(image: raskohovedopgave.azurecr.io/bidsight-db-init:\).*#\1$NEW_VERSION#" ./deploy/BidSight.DatabaseInit/db-init-job.yaml
 
       - name: Commit and push db-init-job.yaml
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ./deploy/jobs/db-init-job.yaml
+          git add ./deploy/BidSight.DatabaseInit/db-init-job.yaml
           git diff --staged --quiet || git commit -m "chore: update job to version ${{ steps.gitversion.outputs.semVer }} [skip ci]"
           git push
