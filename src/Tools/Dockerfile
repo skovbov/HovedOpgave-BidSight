@@ -9,17 +9,17 @@ WORKDIR /src
 COPY ["Directory.Build.props", "."]
 COPY ["Directory.Packages.props", "."]
 
-COPY ["src/Tools/Databaseinit.csproj", "src/Tools/"]
-RUN dotnet restore "src/Tools/Databaseinit.csproj"
+COPY ["src/Tools/BidSight.DatabaseInit.csproj", "src/Tools/"]
+RUN dotnet restore "src/Tools/BidSight.DatabaseInit.csproj"
 COPY . .
 WORKDIR "/src/src/Tools"
-RUN dotnet build "./Databaseinit.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "./BidSight.DatabaseInit.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Databaseinit.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./BidSight.DatabaseInit.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "Databaseinit.dll"]
+ENTRYPOINT ["dotnet", "BidSight.DatabaseInit.dll"]
