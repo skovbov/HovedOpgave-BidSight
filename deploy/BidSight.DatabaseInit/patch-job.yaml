@@ -9,7 +9,7 @@ spec:
         app.kubernetes.io/name: bidsight-db-init
     spec:
       containers:
-        - name:bidsight-db-init
+        - name: bidsight-db-init
           resources:
             requests:
               memory: "64Mi"
