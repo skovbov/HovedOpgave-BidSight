@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bidsight-db-init-job
+  labels:
+    app: bidsight-db-init
+    component: database
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  
+  template:
+    metadata:
+      labels:
+        app: bidsight-db-init
+    spec:
+      restartPolicy: OnFailure
+      
+      containers:
+        - name: bidsight-db-init
+          image: raskohovedopgave.azurecr.io/bidsight-db-init:1.0.1
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: bidsight-db-init-configmap
+          env:
+            - name: Postgres__Password
+              valueFrom:
+                secretKeyRef:
+                  name: backoffice-postgres-secret
+                  key: password
+            - name: Postgres__Username
+              valueFrom:
+                secretKeyRef:
+                  name: backoffice-postgres-secret
+                  key: username
+
+      imagePullSecrets:
+        - name: raskohovedopgaveazurecrio-auth

@@ -21,6 +21,9 @@
     <Project Path="src/Tests/BidSight.IntegrationTest/BidSight.IntegrationTest.csproj" />
     <Project Path="src/Tests/BidSight.UnitTest/BidSight.UnitTest.csproj" />
   </Folder>
+  <Folder Name="/src/Tools/">
+    <Project Path="src/Tools/BidSight.DatabaseInit.csproj" />
+  </Folder>
   <Project Path="BidSight.AppHost/BidSight.AppHost.csproj" />
   <Project Path="BidSight.ServiceDefaults/BidSight.ServiceDefaults.csproj" />
 </Solution>
