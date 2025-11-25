@@ -20,7 +20,9 @@ spec:
         - name: bidsight-db-init
           image: raskohovedopgave.azurecr.io/bidsight-db-init:1.0.1
           imagePullPolicy: Always
-          
+          envFrom:
+            - configMapRef:
+                name: bidsight-db-init-configmap
           env:
             - name: Postgres__Password
               valueFrom:
@@ -32,20 +34,6 @@ spec:
                 secretKeyRef:
                   name: backoffice-postgres-secret
                   key: username
-            - name: Postgres__Port
-              value: "5432"
-            - name: Postgres__Database
-              value: "BidSightEventStore"
-            - name: Postgres__Host
-              value: "backoffice-postgres-service"
-          
-          resources:
-            requests:
-              memory: "64Mi"
-              cpu: "50m"
-            limits:
-              memory: "128Mi"
-              cpu: "100m"
-      
+
       imagePullSecrets:
         - name: raskohovedopgaveazurecrio-auth
