@@ -36,7 +36,7 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
         
         var consumerSettings = ConsumerSettings<string, string>
             .Create(actorSystem, Deserializers.Utf8, Deserializers.Utf8)
-            .WithBootstrapServers(configuration["Kafka:BootstrapServer"]!)
+            .WithBootstrapServers(configuration.GetConnectionString("kafka")!)
             .WithGroupId(configuration["Kafka:GroupId"]!)
             .WithProperty("session.timeout.ms", "6000")
             .WithProperty("auto.offset.reset", "earliest");

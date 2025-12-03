@@ -27,19 +27,19 @@ public class OrchestratorActor : ReceiveActor
     
     private void HandleDocumentFetched(DocumentFetched msg)
     {
-        var aktoerActor = GetOrCreateAktoerActor(msg.Content.AktorId);
+        var aktoerActor = GetOrCreateBSPActor(msg.Content.AktorId);
         
-        aktoerActor.Tell(new ProcessDocumentForAktoer(msg.DocumentId, msg.Content.AktorId));
+        aktoerActor.Tell(new ProcessDocumentForBSP(msg.DocumentId, msg.Content));
     }
     
-    private IActorRef GetOrCreateAktoerActor(string aktoerId)
+    private IActorRef GetOrCreateBSPActor(string aktoerId)
     {
-        var actorName = $"AktoerActor-{aktoerId}";
+        var actorName = $"BalancingSerivceProvider-{aktoerId}";
         var child = Context.Child(actorName);
 
         if (child.IsNobody())
         {
-            var props = Props.Create(() => new AktoerActor.AktoerActor(aktoerId));
+            var props = Props.Create(() => new BalancingServiceProviderActor(aktoerId));
             child = Context.ActorOf(props, actorName);
         }
         

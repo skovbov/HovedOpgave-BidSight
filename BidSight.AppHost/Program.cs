@@ -10,14 +10,9 @@ var postgres = builder.AddPostgres("BidSightDb")
     .WithUserName(userName);
 
 var kafka = builder.AddKafka("kafka")
-    .WithEndpoint("kafka", endpoint =>
-    {
-        endpoint.Port = 9092;
-        endpoint.TargetPort = 9092;
-    })
     .WithKafkaUI();
 
-builder.AddMinioContainer("minio")
+var minio = builder.AddMinioContainer("minio")
     .WithHostPort(10292)
     .WithDataVolume();
 
@@ -28,7 +23,9 @@ builder.AddMinioContainer("minio")
      .WithReference(readModel)
      .WithReference(eventJournal)
      .WithReference(kafka)
+     .WithReference(minio)
      .WaitFor(kafka)
+     .WaitFor(minio)
      .WaitFor(eventJournal);
 
  builder.AddProject<Projects.BidSight_Web>("web")

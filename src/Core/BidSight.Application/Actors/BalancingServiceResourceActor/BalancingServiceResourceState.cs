@@ -1,11 +1,11 @@
 namespace BidSight.Application.Actors.AnleagActor;
 
-public class AnlaegState
+public class BalancingServiceResourceState
 {
     private readonly HashSet<string> _processedDocumentIds = new();
     public bool HasProcessedDocument(string documentId) => _processedDocumentIds.Contains(documentId);
     
-    public AnlaegState Apply(DocumentProcessedByAnlaeg processDocument)
+    public BalancingServiceResourceState Apply(DocumentProcessedByBSR processDocument)
     {
         _processedDocumentIds.Add(processDocument.DocumentId);
         return this;
