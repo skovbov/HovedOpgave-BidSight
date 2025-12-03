@@ -10,7 +10,8 @@ var postgres = builder.AddPostgres("BidSightDb")
     .WithPassword(postgresPassword)
     .WithUserName(userName);
 
- var readModel = postgres.AddDatabase("BidSightReadModel") ;
+ var readModel = postgres.AddDatabase("BidSightReadModel");
+ var eventJournal = postgres.AddDatabase("bidsight_eventstore");
 
  var api = builder.AddProject<Projects.BidSight_Api>("api")
      .WithReference(readModel);
