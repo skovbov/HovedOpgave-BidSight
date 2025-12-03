@@ -1,5 +1,6 @@
 ﻿using Amazon.S3;
 using Amazon.S3.Model;
+using BidSight.Application.Storage;
 using Microsoft.Extensions.Configuration;
 
 namespace BidSight.Infrastructure.Storage;

@@ -1,9 +1,4 @@
-﻿using Akka.Actor;
-using Akka.Hosting;
-using Akka.Persistence.Sql.Config;
-using Akka.Persistence.Sql.Hosting;
-using BidSight.Application.Actors;
-using BidSight.Infrastructure.Configuration;
+﻿using BidSight.Application.Storage;
 using BidSight.Infrastructure.Configuration.Akka;
 using BidSight.Infrastructure.Configuration.S3;
 using BidSight.Infrastructure.Storage;

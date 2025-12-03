@@ -6,20 +6,25 @@ using Akka.Streams.Kafka.Dsl;
 using Akka.Streams.Kafka.Messages;
 using Akka.Streams.Kafka.Helpers;
 using Akka.Streams.Kafka.Settings;
-using BidSight.Infrastructure.Storage;
+using BidSight.Application.Actors.OrchestratorActor;
+using BidSight.Application.Storage;
 using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
 namespace BidSight.Infrastructure;
 
-public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration configuration, IS3DocumentService s3DocumentService) : IHostedService
+public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration configuration, IS3DocumentService s3DocumentService, IActorRef? orchestrator) : IHostedService
 {
-    private Task<Done>? kafkaCompletion;
-    private IControl? kafkaControl;
+    private Task<Done>? _kafkaCompletion;
+    private IControl? _kafkaControl;
+    private IActorRef? _orchestrator;
     
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        _orchestrator = actorSystem.ActorOf(
+            Props.Create<OrchestratorActor>(), "orchestrator");
+        
         var committerSettings = CommitterSettings.Create(actorSystem)
             .WithMaxBatch(100)
             .WithMaxInterval(TimeSpan.FromSeconds(5))
@@ -35,22 +40,19 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
         
         var (control, completion) = KafkaConsumer
             .CommittableSource(consumerSettings, Subscriptions.Topics(configuration["Kafka:Topic"]!))
-            .SelectAsync(parallelism: 10, async message =>
+            .SelectAsync(parallelism: 1, async message =>
             {
                 //TODO Tilføj logging
                 
-                //TODO Hent dokument fra s3 bucket
-                //s3DocumentService.GetDocumentAsync(documentId);
-                
-                //TODO Send videre til orchestrator for at handle message
+                _orchestrator.Tell(new ProcessDocumentId(message.Record.Message.Value));
                 
                 return message.CommitableOffset as ICommittable;
             })
             .ToMaterialized(Committer.Sink(committerSettings), Keep.Both)
             .Run(actorSystem.Materializer());
         
-        kafkaCompletion = completion;
-        kafkaControl = control;
+        _kafkaCompletion = completion;
+        _kafkaControl = control;
         return Task.CompletedTask;
     }
 
@@ -58,7 +60,7 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
     {
         try
         {
-            await kafkaControl.DrainAndShutdown(kafkaCompletion);
+            await _kafkaControl.DrainAndShutdown(_kafkaCompletion);
             //TODO Logging
         }
         catch (Exception e)

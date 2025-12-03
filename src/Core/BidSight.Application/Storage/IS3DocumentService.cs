@@ -1,4 +1,4 @@
-﻿namespace BidSight.Infrastructure.Storage;
+namespace BidSight.Application.Storage;
 
 public interface IS3DocumentService
 {
@@ -8,4 +8,5 @@ public interface IS3DocumentService
 public record DocumentResult
 {
     public string DocumentId { get; init; } = string.Empty;
+    public string AktorId { get; set; }
 }
