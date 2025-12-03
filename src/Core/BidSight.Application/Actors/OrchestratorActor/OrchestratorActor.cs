@@ -1,10 +1,12 @@
 using Akka.Actor;
+using BidSight.Application.Actors.AktoerActor;
 using BidSight.Application.Storage;
 namespace BidSight.Application.Actors.OrchestratorActor;
 
 public class OrchestratorActor : ReceiveActor   
 {
     private readonly IS3DocumentService _s3DocumentService;
+    //private readonly ILoggingAdapter _log = Context.GetLogger(); //TODO TILFØJ LOGGING??
 
     public OrchestratorActor(IS3DocumentService s3DocumentService)
     {
@@ -25,11 +27,9 @@ public class OrchestratorActor : ReceiveActor
     
     private void HandleDocumentFetched(DocumentFetched msg)
     {
-        // TODO : Process the fetched document content
-        
         var aktoerActor = GetOrCreateAktoerActor(msg.Content.AktorId);
         
-        aktoerActor.Tell(msg);
+        aktoerActor.Tell(new ProcessDocumentForAktoer(msg.DocumentId, msg.Content.AktorId));
     }
     
     private IActorRef GetOrCreateAktoerActor(string aktoerId)

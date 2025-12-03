@@ -12,12 +12,12 @@ public class AnlaegActor : ReceivePersistentActor
     {
         _anlaegId = anlaegId;
         
-        
         Command<ProcessDocumentForAnlaeg>(cmd =>
         {
             if (_state.HasProcessedDocument(cmd.DocumentId))
                 return;
             
+            // TODO KALD EKSTERNT API FOR AT BERIGE DATA MED LOKATION
             var evt = new DocumentProcessedByAnlaeg(
                 AnlaegId: anlaegId,
                 AktoerId: cmd.AktoerId,

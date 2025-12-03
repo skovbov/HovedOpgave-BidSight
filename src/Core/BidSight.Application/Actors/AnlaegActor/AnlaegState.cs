@@ -10,5 +10,4 @@ public class AnlaegState
         _processedDocumentIds.Add(processDocument.DocumentId);
         return this;
     }
-    
 }

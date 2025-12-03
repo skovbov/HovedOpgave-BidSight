@@ -23,19 +23,19 @@ public class AktoerActor : ReceivePersistentActor
                 AktoerId: aktoerId,
                 DocumentId: cmd.DocumentId,
                 ProcessedAt: DateTimeOffset.Now);
-            // TODO KALD EKSTERNT API FOR AT BERIGE DATA MED LOKATION
+
             List<string> anlaegIds = new();
-            // TODO FIND ALLE ANLÆGS ID I DOKUMENT
+            // TODO FIND ALLE ANLÆGS ID I DOKUMENT MÅSKE PÅ TIDLIGERE NIVEAU OG SEND LISTE AF IDS MED TIL DEN HER ACTOR???
                 
             Persist(evt, persisted =>
             {
                 _state = _state.Apply(persisted);
                 
-                foreach(var anlaegId in anlaegIds)
-                {
-                    var anlaegActor = GetOrCreateAnlaegActor(anlaegId);
-                    anlaegActor.Tell(persisted);
-                }
+                // foreach(var anlaegId in anlaegIds)
+                // {
+                //     var anlaegActor = GetOrCreateAnlaegActor(anlaegId);
+                //     anlaegActor.Tell(persisted);
+                // }
             });
         });
         

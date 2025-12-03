@@ -13,10 +13,12 @@
     <PackageVersion Include="Akka.Streams" Version="1.5.55" />
     <PackageVersion Include="Akka.Streams.Kafka" Version="1.5.55" />
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.0.0" />
+    <PackageVersion Include="Aspire.Hosting.Kafka" Version="13.0.1" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="13.0.0" />
     <PackageVersion Include="Aspire.Npgsql" Version="13.0.0" />
     <PackageVersion Include="AWSSDK.Extensions.NETCore.Setup" Version="4.0.3.12" />
     <PackageVersion Include="AWSSDK.S3" Version="4.0.11.3" />
+    <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Minio" Version="13.0.1-beta.468" />
     <PackageVersion Include="FluentAssertions" Version="8.8.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
