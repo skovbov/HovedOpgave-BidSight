@@ -8,5 +8,5 @@ public interface IS3DocumentService
 public record DocumentResult
 {
     public string DocumentId { get; init; } = string.Empty;
-    public string AktorId { get; set; }
+    public string ProviderId { get; set; }
 }

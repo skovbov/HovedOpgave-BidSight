@@ -1,59 +1,58 @@
 using Akka.Actor;
 using Akka.Persistence;
-using BidSight.Application.Actors.AnleagActor;
+using BidSight.Application.Actors.BalancingServiceProviderActor.Commands;
 
-namespace BidSight.Application.Actors.AktoerActor;
+namespace BidSight.Application.Actors.BalancingServiceProviderActor;
 
 public class BalancingServiceProviderActor : ReceivePersistentActor
 {
-    private readonly string _aktoerId;
+    private readonly string _providerId;
     private BalancingServiceProviderState _state = new();
     
-    public override string PersistenceId => $"BalancingSerivceProvider-{_aktoerId}";
-    public BalancingServiceProviderActor(string aktoerId)
+    public override string PersistenceId => $"BalancingSerivceProvider-{_providerId}";
+    public BalancingServiceProviderActor(string providerId)
     {
-        _aktoerId = aktoerId;
+        _providerId = providerId;
         
-        Command<ProcessDocumentForBSP>(cmd => HandleProcessDocumentForBSP(cmd));
-        Recover<DocumentProcessedByBSP>(evt => _state = _state.Apply(evt));
+        Command<ProcessDocument>(cmd => HandleProcessDocument(cmd));
+        Recover<DocumentProcessed>(evt => _state = _state.Apply(evt));
     }
 
-    private void HandleProcessDocumentForBSP(ProcessDocumentForBSP cmd)
+    private void HandleProcessDocument(ProcessDocument cmd)
     {
         if (_state.HasProcessedDocument(cmd.DocumentId))
             return;
 
-        var evt = new DocumentProcessedByBSP(
-            AktoerId: cmd.Content.AktorId,
+        var evtToPersist = new DocumentProcessed(
+            ProviderId: cmd.Content.ProviderId,
             DocumentId: cmd.DocumentId,
             ProcessedAt: DateTimeOffset.Now);
 
-        List<string> anlaegIds = new();
+        List<string> ressourceIds = new();
         // TODO FIND ALLE ANLÆGS ID I DOKUMENT MÅSKE PÅ TIDLIGERE NIVEAU OG SEND LISTE AF IDS MED TIL DEN HER ACTOR???
                 
-        Persist(evt, persisted =>
+        Persist(evtToPersist, persistedEvt =>
         {
-            _state = _state.Apply(persisted);
+            _state = _state.Apply(persistedEvt);
                 
-            // foreach(var anlaegId in anlaegIds)
+            // foreach(var ressourceId in ressourceIds)
             // {
-            //     var anlaegActor = GetOrCreateAnlaegActor(anlaegId);
-            //     anlaegActor.Tell(persisted);
+            //     // TODO GetorCreate Ressource actors
             // }
         });
     }
     
-    private IActorRef GetOrCreateBSRActor(string anlaegId)
+    public static IActorRef GetOrCreateActor(string providerId,  IUntypedActorContext context)
     {
-        var childName = $"BalancingServiceResource-{anlaegId}";
-        var child = Context.Child(childName);
-        
+        var actorName = $"BalancingSerivceProvider-{providerId}";
+        var child = context.Child(actorName);
+
         if (child.IsNobody())
         {
-            var props = Props.Create(() => new BalancingServiceResourceActor(anlaegId));
-            child = Context.ActorOf(props, childName);
+            var props = Props.Create(() => new BalancingServiceProviderActor(providerId));
+            child =  context.ActorOf(props, actorName);
         }
         
-        return  child; 
+        return child;
     }
 }

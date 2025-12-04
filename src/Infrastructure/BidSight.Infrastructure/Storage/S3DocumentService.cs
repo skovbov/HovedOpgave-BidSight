@@ -25,12 +25,12 @@ public class S3DocumentService(IAmazonS3 s3Client, IConfiguration configuration)
         // Venter på rigtig dokument, før jeg laver det her
         
         var doc = XDocument.Parse(xmlContent);
-        var aktorId = doc.Root?.Element("AktorId")?.Value;
+        var providerId = doc.Root?.Element("AktorId")?.Value;
         
         var result = new DocumentResult
         {
             DocumentId = documentId,
-            AktorId =  aktorId
+            ProviderId = providerId
         };
         
         return result;

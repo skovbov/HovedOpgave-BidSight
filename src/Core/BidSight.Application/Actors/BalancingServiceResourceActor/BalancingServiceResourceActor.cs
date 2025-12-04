@@ -1,23 +1,24 @@
+using Akka.Actor;
 using Akka.Persistence;
+using BidSight.Application.Actors.BalancingServiceResourceActor.Commands;
 
-namespace BidSight.Application.Actors.AnleagActor;
+namespace BidSight.Application.Actors.BalancingServiceResourceActor;
 
 public class BalancingServiceResourceActor : ReceivePersistentActor
 {
-    private readonly  string _anlaegId;
+    private readonly  string _resourceId;
     private BalancingServiceResourceState _state = new();
     
-    public override string PersistenceId => $"BalancingServiceResource-{_anlaegId}";
-    public BalancingServiceResourceActor(string anlaegId)
+    public override string PersistenceId => $"BalancingServiceResource-{_resourceId}";
+    public BalancingServiceResourceActor(string resourceId)
     {
-        _anlaegId = anlaegId;
+        _resourceId = resourceId;
         
-        Command<ProcessDocumentForBSR>(cmd => HandleProcessDocumentForBSR(cmd));
-
-        Recover<DocumentProcessedByBSR>(evt => _state = _state.Apply(evt));
+        Command<ProcessDocument>(cmd => HandleProcessDocument(cmd));
+        Recover<DocumentProcessed>(evt => _state = _state.Apply(evt));
     }
 
-    private void HandleProcessDocumentForBSR(ProcessDocumentForBSR cmd)
+    private void HandleProcessDocument(ProcessDocument cmd)
     {
         if (_state.HasProcessedDocument(cmd.DocumentId))
             return;
@@ -34,5 +35,18 @@ public class BalancingServiceResourceActor : ReceivePersistentActor
         //     _state = _state.Apply(persisted);
         // });
     }
+    
+    private static IActorRef GetOrCreateActor(string resourceId, IUntypedActorContext context)
+    {
+        var childName = $"BalancingServiceResource-{resourceId}";
+        var child = context.Child(childName);
+        
+        if (child.IsNobody())
+        {
+            var props = Props.Create(() => new BalancingServiceResourceActor(resourceId));
+            child = context.ActorOf(props, childName);
+        }
+        
+        return  child; 
+    }
 }
-

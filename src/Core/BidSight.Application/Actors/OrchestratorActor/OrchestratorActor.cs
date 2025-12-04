@@ -1,6 +1,7 @@
 using Akka.Actor;
-using BidSight.Application.Actors.AktoerActor;
+using BidSight.Application.Actors.BalancingServiceProviderActor.Commands;
 using BidSight.Application.Storage;
+
 namespace BidSight.Application.Actors.OrchestratorActor;
 
 public class OrchestratorActor : ReceiveActor   
@@ -27,22 +28,8 @@ public class OrchestratorActor : ReceiveActor
     
     private void HandleDocumentFetched(DocumentFetched msg)
     {
-        var aktoerActor = GetOrCreateBSPActor(msg.Content.AktorId);
+        var childActor = BalancingServiceProviderActor.BalancingServiceProviderActor.GetOrCreateActor(msg.Content.ProviderId, Context);
         
-        aktoerActor.Tell(new ProcessDocumentForBSP(msg.DocumentId, msg.Content));
-    }
-    
-    private IActorRef GetOrCreateBSPActor(string aktoerId)
-    {
-        var actorName = $"BalancingSerivceProvider-{aktoerId}";
-        var child = Context.Child(actorName);
-
-        if (child.IsNobody())
-        {
-            var props = Props.Create(() => new BalancingServiceProviderActor(aktoerId));
-            child = Context.ActorOf(props, actorName);
-        }
-        
-        return child;
+        childActor.Tell(new ProcessDocument(msg.DocumentId, msg.Content));
     }
 }
