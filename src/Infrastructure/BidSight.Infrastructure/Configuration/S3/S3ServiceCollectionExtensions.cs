@@ -10,15 +10,19 @@ public static class S3ServiceCollectionExtensions
         this IServiceCollection services, 
         IConfiguration configuration)
     {
+        var settings = configuration
+                           .Get<S3Settings>() 
+                       ?? throw new InvalidOperationException("S3 settings not configured");
+        
         var config = new AmazonS3Config
         {
-            ServiceURL = configuration["MINIO_URI"],
+            ServiceURL = settings.MINIO_URI,
             ForcePathStyle = true,
         };
         
         var client = new AmazonS3Client(
-            configuration["MINIO_ACCESSKEY"],
-            configuration["MINIO_SECRETKEY"],
+            settings.MINIO_ACCESSKEY,
+            settings.MINIO_SECRETKEY,
             config
         );
         

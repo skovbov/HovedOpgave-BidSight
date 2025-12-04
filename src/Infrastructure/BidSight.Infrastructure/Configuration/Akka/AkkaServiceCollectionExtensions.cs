@@ -16,7 +16,6 @@ public static class AkkaServiceCollectionExtensions
         IConfiguration configuration)
     {
         var postgresSettings = configuration
-                                   .GetSection(PostgresSettings.SectionName)
                                    .Get<PostgresSettings>() 
                                ?? throw new InvalidOperationException("Postgres settings not configured");
         

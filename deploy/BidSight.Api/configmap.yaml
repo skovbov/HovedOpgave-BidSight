@@ -3,9 +3,9 @@ kind: ConfigMap
 metadata:
   name: bidsight-api-configmap
 data:
-  Postgres__Host: "backoffice-postgres-service"
-  Postgres__Port: "5432"
-  Postgres__Database: "bidsight_eventstore"
+  BIDSIGHTEVENTSTORE_HOST: "backoffice-postgres-service"
+  BIDSIGHTEVENTSTORE_PORT: "5432"
+  BIDSIGHTEVENTSTORE_DATABASE: "bidsight_eventstore"
   ConnectionStrings__kafka: "backoffice-kafka-service:9092"
   Kafka__GroupId: "bidsight-consumer"
   Kafka__Topic: "dds-bids"
