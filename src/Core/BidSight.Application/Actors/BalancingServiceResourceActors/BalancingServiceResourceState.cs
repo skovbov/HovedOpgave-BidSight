@@ -1,6 +1,6 @@
-using BidSight.Application.Actors.BalancingServiceResourceActor.Commands;
+using BidSight.Application.Actors.BalancingServiceResourceActors.Commands;
 
-namespace BidSight.Application.Actors.BalancingServiceResourceActor;
+namespace BidSight.Application.Actors.BalancingServiceResourceActors;
 
 public class BalancingServiceResourceState
 {

@@ -1,5 +1,6 @@
 using Akka.Actor;
-using BidSight.Application.Actors.BalancingServiceProviderActor.Commands;
+using BidSight.Application.Actors.BalancingServiceProviderActors;
+using BidSight.Application.Actors.BalancingServiceProviderActors.Commands;
 using BidSight.Application.Storage;
 
 namespace BidSight.Application.Actors.OrchestratorActor;
@@ -28,7 +29,7 @@ public class OrchestratorActor : ReceiveActor
     
     private void HandleDocumentFetched(DocumentFetched msg)
     {
-        var childActor = BalancingServiceProviderActor.BalancingServiceProviderActor.GetOrCreateActor(msg.Content.ProviderId, Context);
+        var childActor = BalancingServiceProviderActor.GetOrCreateActor(Context, msg.Content.ProviderId);
         
         childActor.Tell(new ProcessDocument(msg.DocumentId, msg.Content));
     }

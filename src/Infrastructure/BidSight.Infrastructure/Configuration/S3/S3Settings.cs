@@ -1,9 +1,14 @@
-﻿namespace BidSight.Infrastructure.Configuration.S3;
+﻿using Microsoft.Extensions.Configuration;
+
+namespace BidSight.Infrastructure.Configuration.S3;
 
 public class S3Settings
 {
-    public string MINIO_URI { get; set; } = string.Empty;
-    public string MINIO_ACCESSKEY { get; set; } = string.Empty;
-    public string MINIO_SECRETKEY { get; set; } = string.Empty;
+    [ConfigurationKeyName("MINIO_URI")]
+    public string ServiceURL { get; set; } = string.Empty;
+    [ConfigurationKeyName("MINIO_ACCESSKEY")]
+    public string AccesKey { get; set; } = string.Empty;
+    [ConfigurationKeyName("MINIO_SECRETKEY")]
+    public string SecretKey { get; set; } = string.Empty;
     public string BucketName { get; set; } = string.Empty;
 }

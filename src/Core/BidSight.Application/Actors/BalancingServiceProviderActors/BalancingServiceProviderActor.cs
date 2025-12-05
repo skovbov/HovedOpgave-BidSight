@@ -1,8 +1,8 @@
 using Akka.Actor;
 using Akka.Persistence;
-using BidSight.Application.Actors.BalancingServiceProviderActor.Commands;
+using BidSight.Application.Actors.BalancingServiceProviderActors.Commands;
 
-namespace BidSight.Application.Actors.BalancingServiceProviderActor;
+namespace BidSight.Application.Actors.BalancingServiceProviderActors;
 
 public class BalancingServiceProviderActor : ReceivePersistentActor
 {
@@ -42,7 +42,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
         });
     }
     
-    public static IActorRef GetOrCreateActor(string providerId,  IUntypedActorContext context)
+    public static IActorRef GetOrCreateActor(IUntypedActorContext context, string providerId)
     {
         var actorName = $"BalancingSerivceProvider-{providerId}";
         var child = context.Child(actorName);

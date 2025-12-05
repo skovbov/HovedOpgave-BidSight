@@ -16,13 +16,13 @@ public static class S3ServiceCollectionExtensions
         
         var config = new AmazonS3Config
         {
-            ServiceURL = settings.MINIO_URI,
+            ServiceURL = settings.ServiceURL,
             ForcePathStyle = true,
         };
         
         var client = new AmazonS3Client(
-            settings.MINIO_ACCESSKEY,
-            settings.MINIO_SECRETKEY,
+            settings.AccesKey,
+            settings.SecretKey,
             config
         );
         
