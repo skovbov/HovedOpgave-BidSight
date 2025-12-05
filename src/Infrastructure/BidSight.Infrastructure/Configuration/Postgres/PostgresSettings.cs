@@ -1,13 +1,18 @@
+using Microsoft.Extensions.Configuration;
+
 namespace BidSight.Infrastructure.Configuration;
 
 public class PostgresSettings
 {
-    public const string SectionName = "Postgres";
-    
+    [ConfigurationKeyName("BIDSIGHTEVENTSTORE_USERNAME")]
     public string Username { get; set; } = string.Empty;
+    [ConfigurationKeyName("BIDSIGHTEVENTSTORE_PASSWORD")]
     public string Password { get; set; } = string.Empty;
+    [ConfigurationKeyName("BIDSIGHTEVENTSTORE_DATABASE")]
     public string Database { get; set; } = string.Empty;
+    [ConfigurationKeyName("BIDSIGHTEVENTSTORE_HOST")]
     public string Host { get; set; } = string.Empty;
+    [ConfigurationKeyName("BIDSIGHTEVENTSTORE_PORT")]
     public int Port { get; set; } = 5432;
     
     public string GetConnectionString()

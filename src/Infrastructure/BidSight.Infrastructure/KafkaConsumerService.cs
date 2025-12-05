@@ -1,64 +1,68 @@
 ﻿using Akka;
 using Akka.Actor;
+using Akka.Event;
+using Akka.Hosting;
 using Akka.Streams;
 using Akka.Streams.Dsl;
 using Akka.Streams.Kafka.Dsl;
 using Akka.Streams.Kafka.Messages;
 using Akka.Streams.Kafka.Helpers;
 using Akka.Streams.Kafka.Settings;
-using BidSight.Infrastructure.Storage;
+using BidSight.Application.Actors.OrchestratorActor;
 using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
 namespace BidSight.Infrastructure;
 
-public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration configuration, IS3DocumentService s3DocumentService) : IHostedService
+public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration configuration, IActorRegistry actorRegistry) : IHostedService
 {
-    private Task<Done>? kafkaCompletion;
-    private IControl? kafkaControl;
+    private readonly ILoggingAdapter _log = actorSystem.Log; 
+    private Task<Done>? _kafkaCompletion;
+    private IControl? _kafkaControl;
+    private IActorRef? _orchestrator;
     
-    public Task StartAsync(CancellationToken cancellationToken)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
+        _orchestrator = await actorRegistry.GetAsync<OrchestratorActor>(cancellationToken);
+        
         var committerSettings = CommitterSettings.Create(actorSystem)
             .WithMaxBatch(100)
             .WithMaxInterval(TimeSpan.FromSeconds(5))
             .WithParallelism(1)
             .WithCommitWhen(CommitWhen.OffsetFirstObserved.Instance);
         
+        _log.Info("Starting Kafka consumer service");  
+        
         var consumerSettings = ConsumerSettings<string, string>
             .Create(actorSystem, Deserializers.Utf8, Deserializers.Utf8)
-            .WithBootstrapServers(configuration["Kafka:BootstrapServer"]!)
+            .WithBootstrapServers(configuration.GetConnectionString("kafka")!)
             .WithGroupId(configuration["Kafka:GroupId"]!)
             .WithProperty("session.timeout.ms", "6000")
             .WithProperty("auto.offset.reset", "earliest");
         
         var (control, completion) = KafkaConsumer
             .CommittableSource(consumerSettings, Subscriptions.Topics(configuration["Kafka:Topic"]!))
-            .SelectAsync(parallelism: 10, async message =>
+            .SelectAsync(parallelism: 1, async message =>
             {
-                //TODO Tilføj logging
+                _log.Info($"Received message with value {message.Record.Message.Value}");  
                 
-                //TODO Hent dokument fra s3 bucket
-                //s3DocumentService.GetDocumentAsync(documentId);
-                
-                //TODO Send videre til orchestrator for at handle message
+                _orchestrator.Tell(new ProcessDocumentId(message.Record.Message.Value));
                 
                 return message.CommitableOffset as ICommittable;
             })
             .ToMaterialized(Committer.Sink(committerSettings), Keep.Both)
             .Run(actorSystem.Materializer());
         
-        kafkaCompletion = completion;
-        kafkaControl = control;
-        return Task.CompletedTask;
+        _kafkaCompletion = completion;
+        _kafkaControl = control;
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         try
         {
-            await kafkaControl.DrainAndShutdown(kafkaCompletion);
+            await _kafkaControl.DrainAndShutdown(_kafkaCompletion);
             //TODO Logging
         }
         catch (Exception e)

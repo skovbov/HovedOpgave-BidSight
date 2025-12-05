@@ -1,10 +1,9 @@
-﻿using Akka.Actor;
-using Akka.Event;
+﻿using Akka.Event;
 using Akka.Hosting;
 using Akka.Persistence.Sql.Config;
 using Akka.Persistence.Sql.Hosting;
 using Akka.Streams.Kafka.Settings;
-using BidSight.Application.Actors;
+using BidSight.Application.Actors.OrchestratorActor;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,7 +16,6 @@ public static class AkkaServiceCollectionExtensions
         IConfiguration configuration)
     {
         var postgresSettings = configuration
-                                   .GetSection(PostgresSettings.SectionName)
                                    .Get<PostgresSettings>() 
                                ?? throw new InvalidOperationException("Postgres settings not configured");
         
@@ -26,7 +24,7 @@ public static class AkkaServiceCollectionExtensions
             configurationBuilder
                 .ConfigureLoggers(setup =>
                 {
-                    setup.LogLevel = LogLevel.DebugLevel;
+                    setup.LogLevel = LogLevel.InfoLevel;
                     setup.AddLoggerFactory(); 
                 })
                 .AddHocon(KafkaExtensions.DefaultSettings, HoconAddMode.Append)
@@ -36,10 +34,12 @@ public static class AkkaServiceCollectionExtensions
                     autoInitialize: true,
                     tagStorageMode: TagMode.Both
                 )
-                .WithActors((system, registry) =>
+                .WithActors((system, registry, resolver) =>
                 {
-                    // Tilføj actors her
-                    system.ActorOf(Props.Create(() => new TestActor()), "test");
+                    var orchestratorProps = resolver.Props<OrchestratorActor>();
+                    var orchestrator = system.ActorOf(orchestratorProps, "orchestrator");
+                    
+                    registry.Register<OrchestratorActor>(orchestrator);
                 });
         });
         

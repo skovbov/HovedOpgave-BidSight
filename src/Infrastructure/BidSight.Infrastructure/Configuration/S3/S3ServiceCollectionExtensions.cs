@@ -11,19 +11,18 @@ public static class S3ServiceCollectionExtensions
         IConfiguration configuration)
     {
         var settings = configuration
-                           .GetSection(S3Settings.SectionName)
                            .Get<S3Settings>() 
                        ?? throw new InvalidOperationException("S3 settings not configured");
         
         var config = new AmazonS3Config
         {
-            ServiceURL = settings.ServiceUrl,
+            ServiceURL = settings.ServiceURL,
             ForcePathStyle = true,
         };
         
         var client = new AmazonS3Client(
-            settings.AccessKeyId,
-            settings.SecretAccessKey,
+            settings.AccesKey,
+            settings.SecretKey,
             config
         );
         
