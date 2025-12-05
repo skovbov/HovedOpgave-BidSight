@@ -1,3 +1,4 @@
+using BidSight.Api.Endpoints;
 using BidSight.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.MapEndpoints();
 app.UseHttpsRedirection();
 
 app.Run();
