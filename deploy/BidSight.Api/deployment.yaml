@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: bidsight-api
-          image: raskohovedopgave.azurecr.io/bidsight-api:1.0.1-ci.129
+          image: raskohovedopgave.azurecr.io/bidsight-api:1.0.1-ci.133
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
