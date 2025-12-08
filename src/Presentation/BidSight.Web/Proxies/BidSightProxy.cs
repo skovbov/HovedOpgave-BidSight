@@ -7,7 +7,7 @@ public class BidSightProxy(HttpClient client) : IBidSightProxy
     public async Task<Bids> GetAllBidsForProviders()
     {
         // TODO Mangler
-        var respone = await client.GetAsync($"Mangler");
+        var respone = await client.GetAsync($"/bids");
         respone.EnsureSuccessStatusCode();
 
         return await respone.Content.ReadFromJsonAsync<Bids>();
@@ -29,4 +29,4 @@ public interface IBidSightProxy
     Task<Bids> GetBidsForResource(string resourceId);
 }
 
-public record Bids(string test);
+public record Bids(string Test);

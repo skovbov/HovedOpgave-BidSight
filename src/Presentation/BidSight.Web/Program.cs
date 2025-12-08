@@ -7,16 +7,10 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
-
-var url = builder.Configuration["services__api__http__0"];
-
-builder.Services.AddHttpClient<BidSightProxy>(client =>
+builder.Services.AddHttpClient<IBidSightProxy, BidSightProxy>(client =>
 {
     //TODO Mangler 
-    client.BaseAddress = new Uri(url!);
+    client.BaseAddress = new Uri(builder.Configuration["ApiUrl"]!);
 });
-
-builder.Services.AddScoped<IBidSightProxy, BidSightProxy>();
 
 await builder.Build().RunAsync();
