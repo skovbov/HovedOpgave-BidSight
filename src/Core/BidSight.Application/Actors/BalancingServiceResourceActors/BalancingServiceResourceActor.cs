@@ -1,52 +1,60 @@
 using Akka.Actor;
+using Akka.DependencyInjection;
 using Akka.Persistence;
 using BidSight.Application.Actors.BalancingServiceResourceActors.Commands;
+using BidSight.Application.ExternalServices;
 
 namespace BidSight.Application.Actors.BalancingServiceResourceActors;
 
 public class BalancingServiceResourceActor : ReceivePersistentActor
 {
     private readonly  string _resourceId;
+    private readonly IGeoDataProxy _geoDataProxy;
     private BalancingServiceResourceState _state = new();
     
     public override string PersistenceId => $"BalancingServiceResource-{_resourceId}";
-    public BalancingServiceResourceActor(string resourceId)
+    public BalancingServiceResourceActor(string resourceId, IGeoDataProxy geoDataProxy)
     {
         _resourceId = resourceId;
-        
-        Command<ProcessDocument>(cmd => HandleProcessDocument(cmd));
+        _geoDataProxy = geoDataProxy;
+
+        CommandAsync<ProcessDocument>(HandleProcessDocument);
         Recover<DocumentProcessed>(evt => _state = _state.Apply(evt));
     }
 
-    private void HandleProcessDocument(ProcessDocument cmd)
+    private async Task HandleProcessDocument(ProcessDocument cmd)
     {
         if (_state.HasProcessedDocument(cmd.DocumentId))
             return;
-            
-        // TODO KALD EKSTERNT API FOR AT BERIGE DATA MED LOKATION
-        // var evt = new DocumentProcessedByBSR(
-        //     AnlaegId: cmd.AnlaegId,
-        //     AktoerId: cmd.AktoerId,
-        //     DocumentId: cmd.DocumentId,
-        //     ProcessedAt: DateTimeOffset.Now);
-        //
-        // Persist(evt, persisted =>
-        // {
-        //     _state = _state.Apply(persisted);
-        // });
+        
+        var geoDataDto = await _geoDataProxy.GetGeoDataAsync(cmd.Bid.RessourceId);
+        var geoData = new GeoLocationData(geoDataDto.longitude, geoDataDto.latitude);
+        
+        var evtToPersist = new DocumentProcessed(
+            RessourceId: cmd.Bid.RessourceId,
+            ProviderId: cmd.ProviderId,
+            DocumentId: cmd.DocumentId,
+            Location: geoData,
+            ProcessedAt: DateTimeOffset.Now);
+        
+        PersistAsync(evtToPersist, persistedEvt =>
+        {
+            _state = _state.Apply(persistedEvt);
+        });
     }
-    
-    private static IActorRef GetOrCreateActor(IUntypedActorContext context, string resourceId)
+
+    public static IActorRef GetOrCreateActor(IUntypedActorContext context, string resourceId)
     {
         var childName = $"BalancingServiceResource-{resourceId}";
         var child = context.Child(childName);
         
         if (child.IsNobody())
         {
-            var props = Props.Create(() => new BalancingServiceResourceActor(resourceId));
+            var resolver = DependencyResolver.For(context.System);
+            var props = resolver.Props<BalancingServiceResourceActor>(resourceId);
             child = context.ActorOf(props, childName);
         }
         
-        return  child; 
+        return child; 
     }
 }

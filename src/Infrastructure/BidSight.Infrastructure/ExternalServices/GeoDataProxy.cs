@@ -5,11 +5,11 @@ namespace BidSight.Infrastructure.ExternalServices;
 
 public class GeoDataProxy(HttpClient client) : IGeoDataProxy
 {
-    public async Task<GeoData> GetGeoDataAsync(string ressourceId)
+    public async Task<GeoDataDto> GetGeoDataAsync(string ressourceId)
     {
-        var respone = await client.GetAsync($"Mangler");
-        respone.EnsureSuccessStatusCode();
+        var response = await client.GetAsync($"/BalancingServiceResource/{ressourceId}");
+        response.EnsureSuccessStatusCode();
 
-        return await respone.Content.ReadFromJsonAsync<GeoData>();
+        return await response.Content.ReadFromJsonAsync<GeoDataDto>();
     }
 }

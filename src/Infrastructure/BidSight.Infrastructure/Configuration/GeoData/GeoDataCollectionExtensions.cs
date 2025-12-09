@@ -1,4 +1,5 @@
-﻿using BidSight.Infrastructure.ExternalServices;
+﻿using BidSight.Application.ExternalServices;
+using BidSight.Infrastructure.ExternalServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,9 +15,10 @@ public static class GeoDataCollectionExtensions
             .Get<GeoDataSettings>()
                        ?? throw new InvalidOperationException("GeoDate settings not configured");;
         
-        services.AddHttpClient<GeoDataProxy>(client =>
+        services.AddHttpClient<IGeoDataProxy, GeoDataProxy>(client =>
         {
             client.BaseAddress = new Uri(settings.BaseUrl);
+            client.DefaultRequestHeaders.Add("X-API-KEY", settings.ApiKey);
         });
         
         return services;
