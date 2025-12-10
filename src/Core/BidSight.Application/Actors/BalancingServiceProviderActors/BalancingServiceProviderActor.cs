@@ -35,14 +35,14 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
         {
             _state = _state.Apply(persistedEvt);
                 
-            foreach(var ressourceId in ressourceIds)
+            foreach(var bid in cmd.Document.Bids)
             {
-                var childActor = BalancingServiceResourceActor.GetOrCreateActor(Context, ressourceId);
+                var childActor = BalancingServiceResourceActor.GetOrCreateActor(Context, bid.RessourceId);
                 
                 childActor.Tell(new BalancingServiceResourceActors.Commands.ProcessDocument(
                     cmd.DocumentId,
                     cmd.Document.SenderMarketParticipantId,
-                    cmd.Document.Bids.FirstOrDefault(b => b.RessourceId == ressourceId)!));
+                    bid));
             }
         });
     }
