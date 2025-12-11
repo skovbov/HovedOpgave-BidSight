@@ -1,5 +1,6 @@
 using Akka.Actor;
 using Akka.Persistence;
+using Akka.Persistence.Journal;
 using BidSight.Application.Actors.BalancingServiceProviderActors.Commands;
 using BidSight.Application.Actors.BalancingServiceResourceActors;
 
@@ -11,6 +12,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
     private BalancingServiceProviderState _state = new();
     
     public override string PersistenceId => $"BalancingServiceProvider-{_providerId}";
+    private static readonly string[] EventTags = { "provider-event" };
     public BalancingServiceProviderActor(string providerId)
     {
         _providerId = providerId;
@@ -31,9 +33,12 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
 
         List<string> ressourceIds = cmd.Document.Bids.Select(b => b.RessourceId).ToList();
                 
-        Persist(evtToPersist, persistedEvt =>
+        PersistAll(new[] { new Tagged(evtToPersist, EventTags)}, persistedEvt =>
         {
-            _state = _state.Apply(persistedEvt);
+            if (persistedEvt is var tagged && tagged.Payload is DocumentProcessed docEvt)
+            {
+                _state = _state.Apply(docEvt);
+            }
                 
             foreach(var bid in cmd.Document.Bids)
             {

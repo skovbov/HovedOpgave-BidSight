@@ -23,7 +23,7 @@ public class GeoDataProxy(HttpClient client) : IGeoDataProxy
     private static IAsyncPolicy GetRetryPolicyForProxy()
     {
         return Policy
-            .Handle<JsonException>()        
+            .Handle<JsonException>()
             .Or<InvalidOperationException>()     
             .WaitAndRetryAsync(6, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
     }
