@@ -1,5 +1,4 @@
-﻿using System.Xml.Linq;
-using Amazon.S3;
+﻿using Amazon.S3;
 using Amazon.S3.Model;
 using BidSight.Application.Storage;
 using Microsoft.Extensions.Configuration;
@@ -8,7 +7,7 @@ namespace BidSight.Infrastructure.Storage;
 
 public class S3DocumentService(IAmazonS3 s3Client, IConfiguration configuration) : IS3DocumentService
 {
-    public async Task<DocumentResult> GetDocumentAsync(string documentId)
+    public async Task<string> GetDocumentAsync(string documentId)
     {
         var request = new GetObjectRequest
         {
@@ -20,19 +19,7 @@ public class S3DocumentService(IAmazonS3 s3Client, IConfiguration configuration)
         
         using var reader = new StreamReader(response.ResponseStream);
         var xmlContent = await reader.ReadToEndAsync();
-
-        // TODO FJERN DETTE IGEN, KUN TIL TEST OG LAV DET PÅ EN ORDENLIG MÅDE
-        // Venter på rigtig dokument, før jeg laver det her
         
-        var doc = XDocument.Parse(xmlContent);
-        var providerId = doc.Root?.Element("AktorId")?.Value;
-        
-        var result = new DocumentResult
-        {
-            DocumentId = documentId,
-            ProviderId = providerId
-        };
-        
-        return result;
+        return xmlContent;
     }
 }

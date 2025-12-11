@@ -1,6 +1,7 @@
 using Akka.Actor;
 using BidSight.Application.Actors.BalancingServiceProviderActors;
 using BidSight.Application.Actors.BalancingServiceProviderActors.Commands;
+using BidSight.Application.Parsers;
 using BidSight.Application.Storage;
 
 namespace BidSight.Application.Actors.OrchestratorActor;
@@ -8,12 +9,15 @@ namespace BidSight.Application.Actors.OrchestratorActor;
 public class OrchestratorActor : ReceiveActor   
 {
     private readonly IS3DocumentService _s3DocumentService;
+
+    private readonly IReserveBidXmlParser _reserveBidXmlParser;
     //private readonly ILoggingAdapter _log = Context.GetLogger(); //TODO TILFØJ LOGGING??
 
-    public OrchestratorActor(IS3DocumentService s3DocumentService)
+    public OrchestratorActor(IS3DocumentService s3DocumentService, IReserveBidXmlParser reserveBidXmlParser)
     {
         _s3DocumentService = s3DocumentService;
-        
+        _reserveBidXmlParser = reserveBidXmlParser;
+
         Receive<ProcessDocumentId>(cmd => HandleProcessDocumentId(cmd));
         Receive<DocumentFetched>(msg => HandleDocumentFetched(msg));
     }
@@ -23,14 +27,16 @@ public class OrchestratorActor : ReceiveActor
         _s3DocumentService.GetDocumentAsync(cmd.DocumentId)
             .ContinueWith(task => new DocumentFetched(
                 DocumentId: cmd.DocumentId,
-                Content: task.Result))
+                XmlContent: task.Result))
             .PipeTo(Self);
     }
     
     private void HandleDocumentFetched(DocumentFetched msg)
     {
-        var childActor = BalancingServiceProviderActor.GetOrCreateActor(Context, msg.Content.ProviderId);
+        var document = _reserveBidXmlParser.Parse(msg.XmlContent);
         
-        childActor.Tell(new ProcessDocument(msg.DocumentId, msg.Content));
+        var childActor = BalancingServiceProviderActor.GetOrCreateActor(Context, document.SenderMarketParticipantId);
+        
+        childActor.Tell(new ProcessDocument(msg.DocumentId, document));
     }
 }

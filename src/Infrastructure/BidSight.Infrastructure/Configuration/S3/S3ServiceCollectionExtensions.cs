@@ -1,4 +1,6 @@
 ﻿using Amazon.S3;
+using BidSight.Application.Storage;
+using BidSight.Infrastructure.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,6 +29,8 @@ public static class S3ServiceCollectionExtensions
         );
         
         services.AddSingleton<IAmazonS3>(client);
+        services.AddSingleton<IS3DocumentService, S3DocumentService>();
+        
         return services;
     }
 }

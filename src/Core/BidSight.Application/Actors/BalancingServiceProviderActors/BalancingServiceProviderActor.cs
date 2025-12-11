@@ -1,6 +1,7 @@
 using Akka.Actor;
 using Akka.Persistence;
 using BidSight.Application.Actors.BalancingServiceProviderActors.Commands;
+using BidSight.Application.Actors.BalancingServiceResourceActors;
 
 namespace BidSight.Application.Actors.BalancingServiceProviderActors;
 
@@ -9,7 +10,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
     private readonly string _providerId;
     private BalancingServiceProviderState _state = new();
     
-    public override string PersistenceId => $"BalancingSerivceProvider-{_providerId}";
+    public override string PersistenceId => $"BalancingServiceProvider-{_providerId}";
     public BalancingServiceProviderActor(string providerId)
     {
         _providerId = providerId;
@@ -24,27 +25,31 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
             return;
 
         var evtToPersist = new DocumentProcessed(
-            ProviderId: cmd.Content.ProviderId,
+            ProviderId: cmd.Document.SenderMarketParticipantId,
             DocumentId: cmd.DocumentId,
             ProcessedAt: DateTimeOffset.Now);
 
-        List<string> ressourceIds = new();
-        // TODO FIND ALLE ANLÆGS ID I DOKUMENT MÅSKE PÅ TIDLIGERE NIVEAU OG SEND LISTE AF IDS MED TIL DEN HER ACTOR???
+        List<string> ressourceIds = cmd.Document.Bids.Select(b => b.RessourceId).ToList();
                 
         Persist(evtToPersist, persistedEvt =>
         {
             _state = _state.Apply(persistedEvt);
                 
-            // foreach(var ressourceId in ressourceIds)
-            // {
-            //     // TODO GetorCreate Ressource actors
-            // }
+            foreach(var bid in cmd.Document.Bids)
+            {
+                var childActor = BalancingServiceResourceActor.GetOrCreateActor(Context, bid.RessourceId);
+                
+                childActor.Tell(new BalancingServiceResourceActors.Commands.ProcessDocument(
+                    cmd.DocumentId,
+                    cmd.Document.SenderMarketParticipantId,
+                    bid));
+            }
         });
     }
     
     public static IActorRef GetOrCreateActor(IUntypedActorContext context, string providerId)
     {
-        var actorName = $"BalancingSerivceProvider-{providerId}";
+        var actorName = $"BalancingServiceProvider-{providerId}";
         var child = context.Child(actorName);
 
         if (child.IsNobody())
