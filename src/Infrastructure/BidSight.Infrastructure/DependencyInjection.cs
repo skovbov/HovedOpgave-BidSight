@@ -1,10 +1,14 @@
 ﻿using BidSight.Application.Parsers;
+using BidSight.Application.Repository;
 using BidSight.Application.Storage;
 using BidSight.Infrastructure.Configuration.Akka;
 using BidSight.Infrastructure.Configuration.GeoData;
+using BidSight.Infrastructure.Configuration.Postgres;
 using BidSight.Infrastructure.Configuration.S3;
 using BidSight.Infrastructure.Parsers;
+using BidSight.Infrastructure.Repository;
 using BidSight.Infrastructure.Storage;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +24,8 @@ public static class DependencyInjection
         services.AddHostedService<KafkaConsumerService>();
         services.AddSingleton<IS3DocumentService, S3DocumentService>();
         services.AddGeoDataConfiguration(configuration);
+        services.AddDatabase(configuration);
+        services.AddScoped<IProviderRepository, ProviderRepository>();
         
         return services;
     }

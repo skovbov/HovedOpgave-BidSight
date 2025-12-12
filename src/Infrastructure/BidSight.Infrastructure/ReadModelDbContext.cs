@@ -8,8 +8,9 @@ public class ReadModelDbContext : DbContext
     public ReadModelDbContext(DbContextOptions<ReadModelDbContext> options) : base(options)
     {
     }
-    
-    public DbSet<ProviderReadModel> Providers => Set<ProviderReadModel>();
+    public ReadModelDbContext() { }
+    public DbSet<ProviderReadModel> Providers { get; set; }
+    public DbSet<ProjectionOffset> ProjectionOffsets { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,6 +19,11 @@ public class ReadModelDbContext : DbContext
         modelBuilder.Entity<ProviderReadModel>(entity =>
         {
             entity.HasKey(e => new { e.ProviderId, e.Date });
+        });
+        
+        modelBuilder.Entity<ProjectionOffset>(entity =>
+        {
+            entity.HasKey(e => e.ProjectionName);
         });
     }
 }

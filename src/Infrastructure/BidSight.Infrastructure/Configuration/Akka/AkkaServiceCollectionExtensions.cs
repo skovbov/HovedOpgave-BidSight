@@ -9,6 +9,7 @@ using Akka.Streams;
 using Akka.Streams.Kafka.Settings;
 using BidSight.Application.Actors.OrchestratorActor;
 using BidSight.Application.Actors.Projections;
+using BidSight.Application.Repository;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,6 +33,7 @@ public static class AkkaServiceCollectionExtensions
                     setup.LogLevel = LogLevel.InfoLevel;
                     setup.AddLoggerFactory(); 
                 })
+                
                 .AddHocon(KafkaExtensions.DefaultSettings, HoconAddMode.Append)
                 .WithSqlPersistence(
                     connectionString: postgresSettings.GetConnectionString(),
@@ -47,25 +49,55 @@ public static class AkkaServiceCollectionExtensions
                     
                     var providerPojecetionProps = resolver.Props<ProviderProjectionActor>();
                     var providerProjectionActor = system.ActorOf(providerPojecetionProps, "provider-projection");
+                    registry.Register<ProviderProjectionActor>(providerProjectionActor);
+                    
+                    SetupProjectionStream(system, providerProjectionActor, resolver.GetService<IServiceProvider>());
                 });
         });
         
         return services;
     }
     
-    private static void SetupProjectionStream(ActorSystem system, IActorRef projectionActor)
+    private static void SetupProjectionStream(
+        ActorSystem system,
+        IActorRef projectionActor,
+        IServiceProvider serviceProvider)
     {
         var readJournal = PersistenceQuery
             .Get(system)
             .ReadJournalFor<SqlReadJournal>(SqlReadJournal.Identifier);
         
+        var startOffset = LoadLastOffset(serviceProvider);
+    
+        system.Log.Info("Starting projection from offset: {0}", startOffset);
+        
         readJournal
-            .EventsByTag("bid-event", Offset.NoOffset())
+            .EventsByTag("provider-event", startOffset)
             .RunForeach(envelope =>
             {
                 projectionActor.Tell(envelope);
             }, system.Materializer());
 
         system.Log.Info("Projection stream started for tag: bid-event");
+    }
+
+    private static Offset LoadLastOffset(IServiceProvider serviceProvider)
+    {
+        try
+        {
+            using var scope = serviceProvider.CreateScope();
+            var repo = scope.ServiceProvider.GetRequiredService<IProviderRepository>();
+        
+            var lastSequence = repo.GetLastOffset("provider-projection");
+        
+            return lastSequence == 0 
+                ? Offset.NoOffset()
+                : Offset.Sequence(lastSequence);
+        }
+        catch (Exception)
+        {
+            // Database/table not ready - start from beginning
+            return Offset.NoOffset();
+        }
     }
 }

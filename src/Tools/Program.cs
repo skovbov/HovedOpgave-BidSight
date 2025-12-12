@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using BidSight.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Npgsql;
 
 var builder = new ConfigurationBuilder()
@@ -13,8 +15,10 @@ var port = configuration["Postgres:Port"];
 var username = configuration["Postgres:Username"];
 var password = configuration["Postgres:Password"];
 var database = configuration["Postgres:Database"];
+var readDatabase = configuration["Postgres:ReadDatabase"];
 
 var masterConnectionString = $"Host={host};Port={port};Username={username};Password={password}";
+var readmodelDbConnectionString = $"Host={host};Port={port};Database={readDatabase};Username={username};Password={password}";
 
 try
 {
@@ -43,7 +47,16 @@ try
         
         Console.WriteLine($"Database '{database}' created successfully!");
     }
+    
+    Console.WriteLine("🔄 Running migrations...");
 
+    var optionsBuilder = new DbContextOptionsBuilder<ReadModelDbContext>();
+    optionsBuilder.UseNpgsql(readmodelDbConnectionString);
+
+    await using var dbContext = new ReadModelDbContext(optionsBuilder.Options);
+    await dbContext.Database.MigrateAsync();
+
+    Console.WriteLine("Migrations completed");
     return 0;
 }
 catch (Exception ex)

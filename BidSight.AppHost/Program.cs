@@ -16,7 +16,7 @@ var minio = builder.AddMinioContainer("minio")
     .WithHostPort(10292)
     .WithDataVolume();
 
- var readModel = postgres.AddDatabase("BidSightReadModel");
+ var readModel = postgres.AddDatabase("bidsightreadmodel");
  var eventJournal = postgres.AddDatabase("bidsighteventstore");
 
  var api = builder.AddProject<Projects.BidSight_Api>("api")
