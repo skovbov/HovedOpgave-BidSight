@@ -8,7 +8,6 @@ using BidSight.Infrastructure.Configuration.S3;
 using BidSight.Infrastructure.Parsers;
 using BidSight.Infrastructure.Repository;
 using BidSight.Infrastructure.Storage;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,6 +25,7 @@ public static class DependencyInjection
         services.AddGeoDataConfiguration(configuration);
         services.AddDatabase(configuration);
         services.AddScoped<IProviderRepository, ProviderRepository>();
+        services.AddScoped<IResourceRepository, ResourceRepository>();
         
         return services;
     }

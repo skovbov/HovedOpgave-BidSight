@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Xml.Serialization;
 using BidSight.Application.Parsers;
 using BidSight.Domain.Entities;
-using BidSight.Infrastructure.ExternalServices.Dtos;
+using BidSight.Infrastructure.Dtos;
 
 namespace BidSight.Infrastructure.Parsers;
 

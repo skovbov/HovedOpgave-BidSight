@@ -12,18 +12,6 @@ namespace BidSight.Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "ProjectionOffsets",
-                columns: table => new
-                {
-                    ProjectionName = table.Column<string>(type: "text", nullable: false),
-                    SequenceNr = table.Column<long>(type: "bigint", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ProjectionOffsets", x => x.ProjectionName);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Providers",
                 columns: table => new
                 {
@@ -35,16 +23,31 @@ namespace BidSight.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Providers", x => new { x.ProviderId, x.Date });
                 });
+
+            migrationBuilder.CreateTable(
+                name: "Resources",
+                columns: table => new
+                {
+                    ResourceId = table.Column<string>(type: "text", nullable: false),
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    ProviderId = table.Column<string>(type: "text", nullable: false),
+                    Longitude = table.Column<decimal>(type: "numeric", nullable: false),
+                    Latitude = table.Column<decimal>(type: "numeric", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Resources", x => new { x.ResourceId, x.Date });
+                });
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ProjectionOffsets");
+                name: "Providers");
 
             migrationBuilder.DropTable(
-                name: "Providers");
+                name: "Resources");
         }
     }
 }

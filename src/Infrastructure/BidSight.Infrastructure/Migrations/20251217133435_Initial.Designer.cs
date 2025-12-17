@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace BidSight.Infrastructure.Migrations
 {
     [DbContext(typeof(ReadModelDbContext))]
-    [Migration("20251211112519_Initial")]
+    [Migration("20251217133435_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -24,19 +24,6 @@ namespace BidSight.Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-            modelBuilder.Entity("BidSight.Infrastructure.ReadModels.ProjectionOffset", b =>
-                {
-                    b.Property<string>("ProjectionName")
-                        .HasColumnType("text");
-
-                    b.Property<long>("SequenceNr")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("ProjectionName");
-
-                    b.ToTable("ProjectionOffsets");
-                });
 
             modelBuilder.Entity("BidSight.Infrastructure.ReadModels.ProviderReadModel", b =>
                 {
@@ -53,6 +40,29 @@ namespace BidSight.Infrastructure.Migrations
                     b.HasKey("ProviderId", "Date");
 
                     b.ToTable("Providers");
+                });
+
+            modelBuilder.Entity("BidSight.Infrastructure.ReadModels.ResourceReadModel", b =>
+                {
+                    b.Property<string>("ResourceId")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Latitude")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Longitude")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ProviderId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ResourceId", "Date");
+
+                    b.ToTable("Resources");
                 });
 #pragma warning restore 612, 618
         }

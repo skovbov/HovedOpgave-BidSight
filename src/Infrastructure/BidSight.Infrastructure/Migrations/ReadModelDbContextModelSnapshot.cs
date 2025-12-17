@@ -22,19 +22,6 @@ namespace BidSight.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("BidSight.Infrastructure.ReadModels.ProjectionOffset", b =>
-                {
-                    b.Property<string>("ProjectionName")
-                        .HasColumnType("text");
-
-                    b.Property<long>("SequenceNr")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("ProjectionName");
-
-                    b.ToTable("ProjectionOffsets");
-                });
-
             modelBuilder.Entity("BidSight.Infrastructure.ReadModels.ProviderReadModel", b =>
                 {
                     b.Property<string>("ProviderId")
@@ -50,6 +37,29 @@ namespace BidSight.Infrastructure.Migrations
                     b.HasKey("ProviderId", "Date");
 
                     b.ToTable("Providers");
+                });
+
+            modelBuilder.Entity("BidSight.Infrastructure.ReadModels.ResourceReadModel", b =>
+                {
+                    b.Property<string>("ResourceId")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Latitude")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Longitude")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ProviderId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ResourceId", "Date");
+
+                    b.ToTable("Resources");
                 });
 #pragma warning restore 612, 618
         }

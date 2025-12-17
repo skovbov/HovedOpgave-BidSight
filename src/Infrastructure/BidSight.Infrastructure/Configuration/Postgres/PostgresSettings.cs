@@ -24,6 +24,6 @@ public class PostgresSettings
     
     public string GetConnectionStringForReadDb()
     {
-        return $"Host={Host};Port={Port};Database={Database};Username={Username};Password={Password}";
+        return $"Host={Host};Port={Port};Database={ReadDataBase};Username={Username};Password={Password}";
     }
 }
