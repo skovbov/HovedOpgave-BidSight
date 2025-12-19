@@ -74,4 +74,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add ./deploy/BidSight.Api/deployment.yaml
           git diff --staged --quiet || git commit -m "chore: update deployment to version ${{ steps.gitversion.outputs.semVer }} [skip ci]"
+          git pull --rebase origin main
           git push
