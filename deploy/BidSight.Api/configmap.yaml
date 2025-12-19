@@ -9,5 +9,5 @@ data:
   ConnectionStrings__kafka: "backoffice-kafka-service:9092"
   Kafka__GroupId: "bidsight-consumer"
   Kafka__Topic: "dds-bids"
-  MINIO_URI: "backoffice-minio-service:9000"
+  MINIO_URI: "backoffice-object-storage-service:9000"
   S3__BucketName: "dds-bids-doc"
