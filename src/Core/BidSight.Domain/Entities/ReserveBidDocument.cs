@@ -1,23 +1,13 @@
 namespace BidSight.Domain.Entities;
 
-public class ReserveBidDocument
+public class ReserveBidDocument(
+    string senderMarketParticipantId,
+    DateTime periodStart,
+    DateTime periodEnd,
+    List<Bid> bids)
 {
-    public string SenderMarketParticipantId { get; private set; } = "";
-    public DateTime PeriodStart { get; private set; }
-    public DateTime PeriodEnd { get; private set; }
-    public List<Bid> Bids { get; private set; } = new();
-
-    public ReserveBidDocument(
-        string senderMarketParticipantId, 
-        DateTime periodStart, 
-        DateTime periodEnd, 
-        List<Bid> bids)
-    {
-        SenderMarketParticipantId = senderMarketParticipantId;
-        PeriodStart = periodStart;
-        PeriodEnd = periodEnd;
-        Bids = bids;
-    }
-    
-    private ReserveBidDocument() { }
+    public string SenderMarketParticipantId { get; private set; } = senderMarketParticipantId;
+    public DateTime PeriodStart { get; private set; } = periodStart;
+    public DateTime PeriodEnd { get; private set; } = periodEnd;
+    public List<Bid> Bids { get; private set; } = bids;
 }

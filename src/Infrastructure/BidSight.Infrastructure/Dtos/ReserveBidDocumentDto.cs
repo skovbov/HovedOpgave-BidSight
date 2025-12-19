@@ -1,6 +1,6 @@
 using System.Xml.Serialization;
 
-namespace BidSight.Infrastructure.ExternalServices.Dtos;
+namespace BidSight.Infrastructure.Dtos;
 
 [XmlRoot("ReserveBid_MarketDocument", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
 public class ReserveBidDocumentDto

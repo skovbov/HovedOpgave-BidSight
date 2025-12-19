@@ -4,6 +4,7 @@ using Akka.Persistence.Sql.Config;
 using Akka.Persistence.Sql.Hosting;
 using Akka.Streams.Kafka.Settings;
 using BidSight.Application.Actors.OrchestratorActor;
+using BidSight.Application.Actors.Projections;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,14 +33,21 @@ public static class AkkaServiceCollectionExtensions
                     connectionString: postgresSettings.GetConnectionString(),
                     providerName: LinqToDB.ProviderName.PostgreSQL,
                     autoInitialize: true,
-                    tagStorageMode: TagMode.Both
+                    tagStorageMode: TagMode.TagTable
                 )
                 .WithActors((system, registry, resolver) =>
                 {
                     var orchestratorProps = resolver.Props<OrchestratorActor>();
                     var orchestrator = system.ActorOf(orchestratorProps, "orchestrator");
-                    
                     registry.Register<OrchestratorActor>(orchestrator);
+                    
+                    var providerProjectionActor = system.ActorOf(
+                        resolver.Props<ProviderProjectionActor>(), 
+                        "provider-projection");
+                    
+                    var resourceProjectionActor = system.ActorOf(
+                        resolver.Props<ResourceProjectionActor>(),
+                        "resource-projection");
                 });
         });
         

@@ -1,6 +1,7 @@
 using Akka.Actor;
 using Akka.DependencyInjection;
 using Akka.Persistence;
+using Akka.Persistence.Journal;
 using BidSight.Application.Actors.BalancingServiceResourceActors.Commands;
 using BidSight.Application.ExternalServices;
 
@@ -11,6 +12,7 @@ public class BalancingServiceResourceActor : ReceivePersistentActor
     private readonly  string _resourceId;
     private readonly IGeoDataProxy _geoDataProxy;
     private BalancingServiceResourceState _state = new();
+    private static readonly string[] EventTags = { "resource-event" };
     
     public override string PersistenceId => $"BalancingServiceResource-{_resourceId}";
     public BalancingServiceResourceActor(string resourceId, IGeoDataProxy geoDataProxy)
@@ -37,9 +39,14 @@ public class BalancingServiceResourceActor : ReceivePersistentActor
             Location: geoData,
             ProcessedAt: DateTimeOffset.Now);
         
-        PersistAsync(evtToPersist, persistedEvt =>
+        var taggedEvent = new Tagged(evtToPersist, EventTags);
+        
+        PersistAsync(taggedEvent, persistedEvt =>
         {
-            _state = _state.Apply(persistedEvt);
+            if (persistedEvt is Tagged { Payload: DocumentProcessed documentProcessed})
+            {
+                _state = _state.Apply(documentProcessed);
+            }
         });
     }
 
