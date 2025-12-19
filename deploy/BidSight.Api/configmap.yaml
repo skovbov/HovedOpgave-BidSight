@@ -10,3 +10,4 @@ data:
   Kafka__GroupId: "bidsight-consumer"
   Kafka__Topic: "dds-bids"
   MINIO_URI: "backoffice-minio-service:9000"
+  S3__BucketName: "dds-bids-doc"
