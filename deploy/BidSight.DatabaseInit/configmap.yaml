@@ -6,3 +6,4 @@ data:
   Postgres__Host: "backoffice-postgres-service"
   Postgres__Port: "5432"
   Postgres__Database: "bidsight_eventstore"
+  Postgres__ReadDatabase: "bidsight_readmodel"

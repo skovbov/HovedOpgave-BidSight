@@ -6,6 +6,7 @@ data:
   BIDSIGHTEVENTSTORE_HOST: "backoffice-postgres-service"
   BIDSIGHTEVENTSTORE_PORT: "5432"
   BIDSIGHTEVENTSTORE_DATABASE: "bidsight_eventstore"
+  BIDSIGHTREADMODEL_DATABASE: "bidsight_readmodel"
   ConnectionStrings__kafka: "backoffice-kafka-service:9092"
   Kafka__GroupId: "bidsight-consumer"
   Kafka__Topic: "dds-bids"
