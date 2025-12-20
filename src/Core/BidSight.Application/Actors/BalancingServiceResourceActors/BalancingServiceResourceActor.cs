@@ -29,11 +29,11 @@ public class BalancingServiceResourceActor : ReceivePersistentActor
         if (_state.HasProcessedDocument(cmd.DocumentId))
             return;
         
-        var geoDataDto = await _geoDataProxy.GetGeoDataAsync(cmd.Bid.RessourceId);
+        var geoDataDto = await _geoDataProxy.GetGeoDataAsync(_resourceId);
         var geoData = new GeoLocationData(geoDataDto.longitude, geoDataDto.latitude);
         
         var evtToPersist = new DocumentProcessed(
-            RessourceId: cmd.Bid.RessourceId,
+            RessourceId: _resourceId,
             ProviderId: cmd.ProviderId,
             DocumentId: cmd.DocumentId,
             Location: geoData,
