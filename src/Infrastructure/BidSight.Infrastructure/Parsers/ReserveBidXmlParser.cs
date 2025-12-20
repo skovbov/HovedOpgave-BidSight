@@ -12,6 +12,9 @@ public class ReserveBidXmlParser : IReserveBidXmlParser
     
     public ReserveBidDocument Parse(string xmlContent)
     {
+        if (string.IsNullOrEmpty(xmlContent))
+            return null;
+        
         using var reader = new StringReader(xmlContent);
         var dto = (ReserveBidDocumentDto)Serializer.Deserialize(reader)!;
 
