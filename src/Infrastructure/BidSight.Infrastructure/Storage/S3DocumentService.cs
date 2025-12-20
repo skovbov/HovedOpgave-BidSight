@@ -12,7 +12,7 @@ public class S3DocumentService(IAmazonS3 s3Client, IConfiguration configuration)
         var request = new GetObjectRequest
         {
             BucketName = configuration["S3:BucketName"],
-            Key = documentId
+            Key =  $"{documentId}.xml"
         };
         
         using var response = await s3Client.GetObjectAsync(request);
