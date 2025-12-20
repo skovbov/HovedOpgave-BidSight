@@ -30,8 +30,6 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
             ProviderId: cmd.Document.SenderMarketParticipantId,
             DocumentId: cmd.DocumentId,
             ProcessedAt: DateTimeOffset.Now);
-
-        List<string> ressourceIds = cmd.Document.Bids.Select(b => b.RessourceId).ToList();
                 
         PersistAll(new[] { new Tagged(evtToPersist, EventTags)}, persistedEvt =>
         {
@@ -42,12 +40,20 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
                 
             foreach(var bid in cmd.Document.Bids)
             {
-                var childActor = BalancingServiceResourceActor.GetOrCreateActor(Context, bid.RessourceId);
+                var ressourceIds = bid.RessourceId
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(r => r.Trim())
+                    .ToList();
                 
-                childActor.Tell(new BalancingServiceResourceActors.Commands.ProcessDocument(
-                    cmd.DocumentId,
-                    cmd.Document.SenderMarketParticipantId,
-                    bid));
+                foreach (var ressourceId in ressourceIds)
+                {
+                    var childActor = BalancingServiceResourceActor.GetOrCreateActor(Context, bid.RessourceId);
+                
+                    childActor.Tell(new BalancingServiceResourceActors.Commands.ProcessDocument(
+                        cmd.DocumentId,
+                        cmd.Document.SenderMarketParticipantId,
+                        bid));
+                }
             }
         });
     }
