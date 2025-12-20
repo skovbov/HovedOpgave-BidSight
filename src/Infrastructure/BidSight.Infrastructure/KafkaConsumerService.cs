@@ -1,4 +1,5 @@
-﻿using Akka;
+﻿using System.Text.Json;
+using Akka;
 using Akka.Actor;
 using Akka.Event;
 using Akka.Hosting;
@@ -9,6 +10,7 @@ using Akka.Streams.Kafka.Messages;
 using Akka.Streams.Kafka.Helpers;
 using Akka.Streams.Kafka.Settings;
 using BidSight.Application.Actors.OrchestratorActor;
+using BidSight.Infrastructure.Dtos;
 using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -45,9 +47,11 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
             .CommittableSource(consumerSettings, Subscriptions.Topics(configuration["Kafka:Topic"]!))
             .SelectAsync(parallelism: 1, async message =>
             {
-                _log.Info($"Received message with value {message.Record.Message.Value}");  
+                var documentIdDto = JsonSerializer.Deserialize<DocumentIdMessage>(message.Record.Message.Value);
                 
-                _orchestrator.Tell(new ProcessDocumentId(message.Record.Message.Value));
+                _log.Info($"Received message with value {documentIdDto.DocumentId}");  
+                
+                _orchestrator.Tell(new ProcessDocumentId(documentIdDto.DocumentId));
                 
                 return message.CommitableOffset as ICommittable;
             })
