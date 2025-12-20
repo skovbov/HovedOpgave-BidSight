@@ -35,6 +35,9 @@ public class OrchestratorActor : ReceiveActor
     {
         var document = _reserveBidXmlParser.Parse(msg.XmlContent);
         
+        if(document is null)
+            return;
+        
         var childActor = BalancingServiceProviderActor.GetOrCreateActor(Context, document.SenderMarketParticipantId);
         
         childActor.Tell(new ProcessDocument(msg.DocumentId, document));
