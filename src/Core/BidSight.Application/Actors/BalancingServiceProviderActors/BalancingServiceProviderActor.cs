@@ -47,7 +47,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
                 
                 foreach (var ressourceId in ressourceIds)
                 {
-                    var childActor = BalancingServiceResourceActor.GetOrCreateActor(Context, bid.RessourceId);
+                    var childActor = BalancingServiceResourceActor.GetOrCreateActor(Context, ressourceId);
                 
                     childActor.Tell(new BalancingServiceResourceActors.Commands.ProcessDocument(
                         cmd.DocumentId,
