@@ -71,6 +71,7 @@ public class ProviderProjectionActor : ReceivePersistentActor
             
             if (envelope.Event is not DocumentProcessed evt)
             {
+                _log.Warning("Event is not DocumentProcessed");
                 Sender.Tell(new ProjectionAck());
                 return;
             }
@@ -80,8 +81,10 @@ public class ProviderProjectionActor : ReceivePersistentActor
                 using var scope = _scopeFactory.CreateScope();
                 var repo = scope.ServiceProvider.GetRequiredService<IProviderRepository>();
                 
+                _log.Info($"Projecting to database...");
                 repo.ProjectProviderEvent(evt);
                 repo.SaveChanges();
+                _log.Info("Projection completed");
                 
                 PersistAndAck(envelope.Offset, evt);
             }
