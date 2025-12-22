@@ -17,7 +17,11 @@ namespace BidSight.Infrastructure.Migrations
                 {
                     ProviderId = table.Column<string>(type: "text", nullable: false),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
-                    DocumentId = table.Column<string>(type: "text", nullable: false)
+                    DocumentId = table.Column<string>(type: "text", nullable: false),
+                    SimpleBids = table.Column<int>(type: "integer", nullable: false),
+                    TechnicalLinkedBids = table.Column<int>(type: "integer", nullable: false),
+                    MultipartBids = table.Column<int>(type: "integer", nullable: false),
+                    ExclusiveBids = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {

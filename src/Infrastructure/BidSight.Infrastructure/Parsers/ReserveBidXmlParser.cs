@@ -28,7 +28,9 @@ public class ReserveBidXmlParser : IReserveBidXmlParser
                 ressourceId: b.RegisteredResourceId,
                 start: ToDateTimeFromString(b.Period.TimeInterval.Start),
                 end: ToDateTimeFromString(b.Period.TimeInterval.End),
-                linkedBidsId: b.LinkedBidsIdentification
+                technicalLinkedBidsId: b.TechnicalLinkedBidsIdentification,
+                multipartBidsIdentification: b.MultipartBidIdentification,
+                exclusiveBidsIdentification: b.ExclusiveBidsIdentification
             ))
             .ToList();
 

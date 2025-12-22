@@ -30,7 +30,14 @@ public class BidTimeSeriesDto
     public string RegisteredResourceId { get; set; } = "";
 
     [XmlElement("linkedBidsIdentification", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
-    public string LinkedBidsIdentification { get; set; } = "";
+    public string? TechnicalLinkedBidsIdentification { get; set; } = "";
+    
+    [XmlElement("multipartBidIdentification", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
+    public string? MultipartBidIdentification { get; set; } = "";
+    
+    [XmlElement("exclusiveBidsIdentification", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
+    public string? ExclusiveBidsIdentification { get; set; } = "";
+
 
     [XmlElement("Period", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
     public PeriodDto Period { get; set; } = new();
