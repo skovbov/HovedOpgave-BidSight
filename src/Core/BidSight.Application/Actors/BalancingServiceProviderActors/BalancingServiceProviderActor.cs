@@ -34,6 +34,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
             ProviderId: cmd.Document.SenderMarketParticipantId,
             DocumentId: cmd.DocumentId,
             BidTypeCounts: bidTypeCounts,
+            Date: DateOnly.FromDateTime(cmd.Document.Bids.First().Start),
             ProcessedAt: DateTimeOffset.Now);
                 
         PersistAll(new[] { new Tagged(evtToPersist, EventTags)}, persistedEvt =>

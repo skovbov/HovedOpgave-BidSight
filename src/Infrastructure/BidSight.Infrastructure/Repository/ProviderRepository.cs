@@ -8,7 +8,7 @@ public class ProviderRepository(ReadModelDbContext dbContext) : IProviderReposit
 {
     public void ProjectProviderEvent(DocumentProcessed evt)
     {
-        var date = DateOnly.FromDateTime(evt.ProcessedAt.Date);
+        var date = evt.Date;
         
         var stats = dbContext.Providers.Find(evt.ProviderId, date);
 
@@ -19,20 +19,18 @@ public class ProviderRepository(ReadModelDbContext dbContext) : IProviderReposit
                 ProviderId = evt.ProviderId,
                 Date = date,
                 DocumentId = evt.DocumentId,
-                ExclusiveBids = evt.BidTypeCounts.ExclusiveBids,
-                MultipartBids = evt.BidTypeCounts.MultipartBids,
-                SimpleBids = evt.BidTypeCounts.SimpleBids,
-                TechnicalLinkedBids = evt.BidTypeCounts.TechnicalLinkedBids
             };
             dbContext.Providers.Add(stats);
         }
-        else
-        {
-            stats.ExclusiveBids += evt.BidTypeCounts.ExclusiveBids;
-            stats.MultipartBids += evt.BidTypeCounts.MultipartBids;
-            stats.SimpleBids += evt.BidTypeCounts.SimpleBids;
-            stats.TechnicalLinkedBids += evt.BidTypeCounts.TechnicalLinkedBids;
-        }
+        IncrementBidCounts(evt, stats);
+    }
+
+    private void IncrementBidCounts(DocumentProcessed evt, ProviderReadModel stats)
+    {
+        stats.ExclusiveBids += evt.BidTypeCounts.ExclusiveBids;
+        stats.MultipartBids += evt.BidTypeCounts.MultipartBids;
+        stats.SimpleBids += evt.BidTypeCounts.SimpleBids;
+        stats.TechnicalLinkedBids += evt.BidTypeCounts.TechnicalLinkedBids;
     }
     public void SaveChanges()
     {

@@ -36,7 +36,11 @@ namespace BidSight.Infrastructure.Migrations
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
                     ProviderId = table.Column<string>(type: "text", nullable: false),
                     Longitude = table.Column<decimal>(type: "numeric", nullable: false),
-                    Latitude = table.Column<decimal>(type: "numeric", nullable: false)
+                    Latitude = table.Column<decimal>(type: "numeric", nullable: false),
+                    SimpleBids = table.Column<int>(type: "integer", nullable: false),
+                    TechnicalLinkedBids = table.Column<int>(type: "integer", nullable: false),
+                    MultipartBids = table.Column<int>(type: "integer", nullable: false),
+                    ExclusiveBids = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
