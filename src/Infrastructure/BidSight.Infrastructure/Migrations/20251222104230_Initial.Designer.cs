@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace BidSight.Infrastructure.Migrations
 {
     [DbContext(typeof(ReadModelDbContext))]
-    [Migration("20251222085623_Initial")]
+    [Migration("20251222104230_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -62,15 +62,27 @@ namespace BidSight.Infrastructure.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
+                    b.Property<int>("ExclusiveBids")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("Latitude")
                         .HasColumnType("numeric");
 
                     b.Property<decimal>("Longitude")
                         .HasColumnType("numeric");
 
+                    b.Property<int>("MultipartBids")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ProviderId")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int>("SimpleBids")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TechnicalLinkedBids")
+                        .HasColumnType("integer");
 
                     b.HasKey("ResourceId", "Date");
 

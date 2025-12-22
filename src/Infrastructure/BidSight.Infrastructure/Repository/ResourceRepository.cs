@@ -1,4 +1,5 @@
 ﻿using BidSight.Application.Actors.BalancingServiceResourceActors.Commands;
+using BidSight.Application.Actors.BalancingServiceResourceActors.Models;
 using BidSight.Application.Repository;
 using BidSight.Infrastructure.ReadModels;
 
@@ -8,7 +9,7 @@ public class ResourceRepository(ReadModelDbContext dbContext) : IResourceReposit
 {
     public void ProjectResourceEvent(DocumentProcessed evt)
     {
-        var date = DateOnly.FromDateTime(evt.ProcessedAt.Date);
+        var date = evt.Date;
         
         var stats = dbContext.Resources.Find(evt.RessourceId, date);
 
@@ -24,8 +25,27 @@ public class ResourceRepository(ReadModelDbContext dbContext) : IResourceReposit
             };
             dbContext.Resources.Add(stats);
         }
+        IncrementCount(evt, stats);
     }
 
+    private void IncrementCount(DocumentProcessed evt, ResourceReadModel stats)
+    {
+        switch (evt.BidType)
+        {
+            case BidType.Simple:
+                stats.SimpleBids++;
+                break;
+            case BidType.Technical:
+                stats.TechnicalLinkedBids++;
+                break;
+            case BidType.Multipart:
+                stats.MultipartBids++;
+                break;
+            case BidType.Exclusive:
+                stats.ExclusiveBids++;
+                break;
+        }
+    }
     public void SaveChanges()
     {
         dbContext.SaveChanges();
