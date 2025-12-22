@@ -34,6 +34,18 @@ namespace BidSight.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("ExclusiveBids")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MultipartBids")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SimpleBids")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TechnicalLinkedBids")
+                        .HasColumnType("integer");
+
                     b.HasKey("ProviderId", "Date");
 
                     b.ToTable("Providers");

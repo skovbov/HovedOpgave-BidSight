@@ -18,13 +18,20 @@ public class ProviderRepository(ReadModelDbContext dbContext) : IProviderReposit
             {
                 ProviderId = evt.ProviderId,
                 Date = date,
-                DocumentId = evt.DocumentId
+                DocumentId = evt.DocumentId,
+                ExclusiveBids = evt.BidTypeCounts.ExclusiveBids,
+                MultipartBids = evt.BidTypeCounts.MultipartBids,
+                SimpleBids = evt.BidTypeCounts.SimpleBids,
+                TechnicalLinkedBids = evt.BidTypeCounts.TechnicalLinkedBids
             };
             dbContext.Providers.Add(stats);
         }
         else
         {
-            //TODO Mangler impl
+            stats.ExclusiveBids += evt.BidTypeCounts.ExclusiveBids;
+            stats.MultipartBids += evt.BidTypeCounts.MultipartBids;
+            stats.SimpleBids += evt.BidTypeCounts.SimpleBids;
+            stats.TechnicalLinkedBids += evt.BidTypeCounts.TechnicalLinkedBids;
         }
     }
     public void SaveChanges()
