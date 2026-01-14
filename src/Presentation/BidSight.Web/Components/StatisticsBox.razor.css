@@ -163,6 +163,7 @@
 .line-chart {
     width: 100%;
     height: auto;
+    overflow: visible;
 }
 
 .line-chart .axis {
@@ -351,4 +352,3 @@
 .stats-content::-webkit-scrollbar-thumb:hover {
     background: #555;
 }
-
