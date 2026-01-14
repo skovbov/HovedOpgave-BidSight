@@ -149,7 +149,6 @@
         
         // Create a DotNetObjectReference to enable JS to call C# methods
         var dotNetRef = DotNetObjectReference.Create(this);
-        await Js.InvokeVoidAsync("eval", $@"window.blazorInstance = {System.Text.Json.JsonSerializer.Serialize(dotNetRef)};");
         
         // Add new markers for each resource with click handler
         foreach (var resource in resources)
@@ -158,23 +157,7 @@
             var lat = resource.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
             var lng = resource.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
             
-            var jsCode = $@"
-                if (window.bidSightMap) {{
-                    var marker = L.marker([{lat}, {lng}])
-                        .addTo(window.bidSightMap)
-                        .bindPopup('{resourceId}');
-                    
-                    marker.resourceId = '{resourceId}';
-                    
-                    marker.on('click', function() {{
-                        // Call C# method when marker is clicked
-                        DotNet.invokeMethodAsync('BidSight.Web', 'OnResourceMarkerClicked', '{resourceId}');
-                    }});
-                    
-                    window.bidSightMarkers.push(marker);
-                }}
-            ";
-            await Js.InvokeVoidAsync("eval", jsCode);
+            await Js.InvokeVoidAsync("addMarkerWithCallback", dotNetRef, lat, lng, resourceId);
         }
     }
     
