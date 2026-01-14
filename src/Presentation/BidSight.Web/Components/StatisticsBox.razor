@@ -36,15 +36,41 @@
                     <h4>Bid Trends Over Time</h4>
                     <div class="chart-container">
                         <svg class="line-chart" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid meet">
-                            <!-- Grid and axes -->
-                            <line x1="50" y1="30" x2="780" y2="30" class="grid-line"/>
-                            <line x1="50" y1="160" x2="780" y2="160" class="grid-line"/>
-                            <line x1="50" y1="290" x2="780" y2="290" class="grid-line"/>
-                            <line x1="50" y1="30" x2="50" y2="290" class="axis"/>
-                            <line x1="50" y1="290" x2="780" y2="290" class="axis"/>
-                            
-                            <!-- Chart lines -->
-                            @RenderSimpleChart()
+                            @if (DailyStats != null && DailyStats.Any())
+                            {
+                                var sortedData = DailyStats.OrderBy(s => s.Date).ToList();
+                                var globalMax = GetGlobalMaxValue();
+                                var xStep = sortedData.Count > 1 ? 730.0 / (sortedData.Count - 1) : 0;
+                                
+                                @:<text x="30" y="30" class="axis-label">@globalMax</text>
+                                @:<text x="30" y="160" class="axis-label">@(globalMax / 2)</text>
+                                @:<text x="30" y="290" class="axis-label">0</text>
+                                
+                                <line x1="50" y1="30" x2="780" y2="30" class="grid-line"/>
+                                <line x1="50" y1="160" x2="780" y2="160" class="grid-line"/>
+                                <line x1="50" y1="290" x2="780" y2="290" class="grid-line"/>
+                                
+                                <line x1="50" y1="30" x2="50" y2="290" class="axis"/>
+                                <line x1="50" y1="290" x2="780" y2="290" class="axis"/>
+                                
+                                @:<text x="50" y="310" class="date-label">@sortedData.First().Date.ToString("dd/MM")</text>
+                                @if (sortedData.Count > 1)
+                                {
+                                    @:<text x="780" y="310" class="date-label" text-anchor="end">@sortedData.Last().Date.ToString("dd/MM")</text>
+                                }
+                                
+                                <path d="@BuildLinePath(sortedData, s => s.SimpleBids, globalMax, xStep)" 
+                                      stroke="#4CAF50" stroke-width="2" fill="none"/>
+                                
+                                <path d="@BuildLinePath(sortedData, s => s.TechnicalLinkedBids, globalMax, xStep)" 
+                                      stroke="#2196F3" stroke-width="2" fill="none"/>
+                                
+                                <path d="@BuildLinePath(sortedData, s => s.MultipartBids, globalMax, xStep)" 
+                                      stroke="#FF9800" stroke-width="2" fill="none"/>
+                                
+                                <path d="@BuildLinePath(sortedData, s => s.ExclusiveBids, globalMax, xStep)" 
+                                      stroke="#9C27B0" stroke-width="2" fill="none"/>
+                            }
                         </svg>
                         
                         <div class="chart-legend">
@@ -152,21 +178,39 @@
         return DailyStats?.Sum(selector) ?? 0;
     }
     
-    private int GetMaxValue()
+    private int GetGlobalMaxValue()
     {
         if (DailyStats == null || !DailyStats.Any())
             return 100;
         
-        var maxValue = 0;
+        var max = 0;
         foreach (var stat in DailyStats)
         {
-            maxValue = Math.Max(maxValue, stat.SimpleBids);
-            maxValue = Math.Max(maxValue, stat.TechnicalLinkedBids);
-            maxValue = Math.Max(maxValue, stat.MultipartBids);
-            maxValue = Math.Max(maxValue, stat.ExclusiveBids);
+            max = Math.Max(max, stat.SimpleBids);
+            max = Math.Max(max, stat.TechnicalLinkedBids);
+            max = Math.Max(max, stat.MultipartBids);
+            max = Math.Max(max, stat.ExclusiveBids);
         }
         
-        return Math.Max(maxValue, 10);
+        return Math.Max(max, 10);
+    }
+    
+    private string BuildLinePath(List<Provider> data, Func<Provider, int> valueSelector, int maxValue, double xStep)
+    {
+        var pathParts = new List<string>();
+        
+        for (int i = 0; i < data.Count; i++)
+        {
+            var x = 50 + (i * xStep);
+            var bidCount = valueSelector(data[i]);
+            
+            // Calculate Y: 0 bids = y:290 (bottom), maxValue bids = y:30 (top)
+            var y = 290 - ((double)bidCount / maxValue * 260);
+            
+            pathParts.Add(i == 0 ? $"M {x:F1} {y:F1}" : $"L {x:F1} {y:F1}");
+        }
+        
+        return string.Join(" ", pathParts);
     }
     
     private double GetBarWidth(int value)
@@ -182,59 +226,6 @@
         
         if (dayMax == 0) return 0;
         return (double)value / dayMax * 100;
-    }
-    
-    private RenderFragment RenderSimpleChart()
-    {
-        return builder =>
-        {
-            if (DailyStats == null || !DailyStats.Any())
-                return;
-            
-            var sortedData = DailyStats.OrderBy(s => s.Date).ToList();
-            
-            // Calculate X spacing
-            var chartWidth = 730.0;
-            var xStep = sortedData.Count > 1 ? chartWidth / (sortedData.Count - 1) : 0;
-            
-            // Render each line type with its OWN scale
-            RenderLineWithOwnScale(builder, 0, sortedData, s => s.SimpleBids, "#4CAF50", xStep);
-            RenderLineWithOwnScale(builder, 1000, sortedData, s => s.TechnicalLinkedBids, "#2196F3", xStep);
-            RenderLineWithOwnScale(builder, 2000, sortedData, s => s.MultipartBids, "#FF9800", xStep);
-            RenderLineWithOwnScale(builder, 3000, sortedData, s => s.ExclusiveBids, "#9C27B0", xStep);
-        };
-    }
-    
-    private void RenderLineWithOwnScale(
-        RenderTreeBuilder builder,
-        int sequence,
-        List<Provider> data,
-        Func<Provider, int> valueSelector,
-        string color,
-        double xStep)
-    {
-        // Find max for THIS line only
-        var maxForThisLine = data.Max(valueSelector);
-        if (maxForThisLine == 0) return;
-        
-        // Build path
-        var pathData = "";
-        for (int i = 0; i < data.Count; i++)
-        {
-            var x = 50 + (i * xStep);
-            var value = valueSelector(data[i]);
-            var y = 290 - ((double)value / maxForThisLine * 260);
-            
-            pathData += i == 0 ? $"M {x:F1},{y:F1} " : $"L {x:F1},{y:F1} ";
-        }
-        
-        // Render path
-        builder.OpenElement(sequence, "path");
-        builder.AddAttribute(sequence + 1, "d", pathData);
-        builder.AddAttribute(sequence + 2, "stroke", color);
-        builder.AddAttribute(sequence + 3, "stroke-width", "2");
-        builder.AddAttribute(sequence + 4, "fill", "none");
-        builder.CloseElement();
     }
 }
 
