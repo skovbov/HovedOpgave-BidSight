@@ -11,7 +11,7 @@ namespace BidSight.Application.Actors.BalancingServiceProviderActors;
 public class BalancingServiceProviderActor : ReceivePersistentActor
 {
     private readonly string _providerId;
-    private BalancingServiceProviderState _state = new();
+    private readonly BalancingServiceProviderState _state = new();
     
     public override string PersistenceId => $"BalancingServiceProvider-{_providerId}";
     private static readonly string[] EventTags = { "provider-event" };
@@ -20,7 +20,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
         _providerId = providerId;
         
         Command<ProcessDocument>(cmd => HandleProcessDocument(cmd));
-        Recover<DocumentProcessed>(evt => _state = _state.Apply(evt));
+        Recover<DocumentProcessed>(evt => _state.Apply(evt));
     }
 
     private void HandleProcessDocument(ProcessDocument cmd)
@@ -41,7 +41,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
         {
             if (persistedEvt is var tagged && tagged.Payload is DocumentProcessed docEvt)
             {
-                _state = _state.Apply(docEvt);
+                _state.Apply(docEvt);
             }
                 
             foreach(var bid in cmd.Document.Bids)

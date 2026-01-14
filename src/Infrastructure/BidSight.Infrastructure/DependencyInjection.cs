@@ -21,7 +21,6 @@ public static class DependencyInjection
         services.AddS3Storage(configuration);
         services.AddAkkaConfiguration(configuration);
         services.AddHostedService<KafkaConsumerService>();
-        services.AddSingleton<IS3DocumentService, S3DocumentService>();
         services.AddGeoDataConfiguration(configuration);
         services.AddDatabase(configuration);
         services.AddScoped<IProviderRepository, ProviderRepository>();

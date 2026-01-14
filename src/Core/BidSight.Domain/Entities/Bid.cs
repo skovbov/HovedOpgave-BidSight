@@ -1,6 +1,6 @@
 namespace BidSight.Domain.Entities;
 
-public class Bid(string ressourceId, DateTime start, DateTime end, string technicalLinkedBidsId, string multipartBidsIdentification, string exclusiveBidsIdentification)
+public class Bid(string ressourceId, DateTime start, DateTime end, string? technicalLinkedBidsId, string? multipartBidsIdentification, string? exclusiveBidsIdentification)
 {
     public string RessourceId { get; private set; } = ressourceId;
     public DateTime Start { get; private set; } = start;

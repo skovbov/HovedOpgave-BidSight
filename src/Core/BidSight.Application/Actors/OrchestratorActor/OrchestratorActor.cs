@@ -19,6 +19,7 @@ public class OrchestratorActor : ReceiveActor
         _reserveBidXmlParser = reserveBidXmlParser;
 
         Receive<ProcessDocumentId>(cmd => HandleProcessDocumentId(cmd));
+        
         Receive<DocumentFetched>(msg => HandleDocumentFetched(msg));
     }
     
@@ -27,16 +28,18 @@ public class OrchestratorActor : ReceiveActor
         _s3DocumentService.GetDocumentAsync(cmd.DocumentId)
             .ContinueWith(task => new DocumentFetched(
                 DocumentId: cmd.DocumentId,
-                XmlContent: task.Result))
+                XmlContent: task.Result.Value))
             .PipeTo(Self);
     }
     
     private void HandleDocumentFetched(DocumentFetched msg)
     {
-        var document = _reserveBidXmlParser.Parse(msg.XmlContent);
+        var parseResult = _reserveBidXmlParser.Parse(msg.XmlContent);
         
-        if(document is null)
+        if(parseResult.IsFailed)
             return;
+        
+        var document = parseResult.Value;
         
         var childActor = BalancingServiceProviderActor.GetOrCreateActor(Context, document.SenderMarketParticipantId);
         

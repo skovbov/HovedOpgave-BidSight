@@ -11,6 +11,7 @@
     <PackageReference Include="Akka.Persistence" />
     <PackageReference Include="Akka.Persistence.Sql" />
     <PackageReference Include="Akka.Streams" />
+    <PackageReference Include="FluentResults" />
   </ItemGroup>
   
 </Project>

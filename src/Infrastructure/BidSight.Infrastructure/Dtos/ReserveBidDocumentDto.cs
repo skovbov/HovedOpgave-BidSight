@@ -6,22 +6,22 @@ namespace BidSight.Infrastructure.Dtos;
 public class ReserveBidDocumentDto
 {
     [XmlElement("sender_MarketParticipant.mRID", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
-    public string SenderMarketParticipantId { get; set; }
+    public string SenderMarketParticipantId { get; set; } = "";
     
     [XmlElement("reserveBid_Period.timeInterval", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
     public TimeIntervalDto ReserveBidPeriod { get; set; } = new();
 
     [XmlElement("Bid_TimeSeries", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
-    public List<BidTimeSeriesDto> BidTimeSeries { get; set; } = new();
+    public List<BidTimeSeriesDto> BidTimeSeries { get; set; } = [];
 }
 
 public class TimeIntervalDto
 {
     [XmlElement("start", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
-    public string Start { get; set; }
+    public string Start { get; set; } = "";
     
     [XmlElement("end", Namespace = "urn:ediel.org:7:reservebiddocument:7:4:1")]
-    public string End { get; set; }
+    public string End { get; set; } = "";
 }
 
 public class BidTimeSeriesDto

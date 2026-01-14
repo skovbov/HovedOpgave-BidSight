@@ -3,6 +3,7 @@ using System.Xml.Serialization;
 using BidSight.Application.Parsers;
 using BidSight.Domain.Entities;
 using BidSight.Infrastructure.Dtos;
+using FluentResults;
 
 namespace BidSight.Infrastructure.Parsers;
 
@@ -10,15 +11,24 @@ public class ReserveBidXmlParser : IReserveBidXmlParser
 {
     private static readonly XmlSerializer Serializer = new(typeof(ReserveBidDocumentDto));
     
-    public ReserveBidDocument Parse(string xmlContent)
+    public Result<ReserveBidDocument> Parse(string xmlContent)
     {
-        if (string.IsNullOrEmpty(xmlContent))
-            return null;
-        
-        using var reader = new StringReader(xmlContent);
-        var dto = (ReserveBidDocumentDto)Serializer.Deserialize(reader)!;
+        if(string.IsNullOrEmpty(xmlContent))
+            return Result.Fail<ReserveBidDocument>("No xml content provided");
 
-        return MapToDomain(dto);
+        try
+        {
+            using var reader = new StringReader(xmlContent);
+            var dto = (ReserveBidDocumentDto)Serializer.Deserialize(reader)!;
+
+            var document = MapToDomain(dto);
+            
+            return Result.Ok(document);
+        }
+        catch (Exception e)
+        {
+            return Result.Fail<ReserveBidDocument>(e.Message);
+        }
     }
     
     private static ReserveBidDocument MapToDomain(ReserveBidDocumentDto dto)

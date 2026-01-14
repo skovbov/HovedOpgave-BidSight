@@ -5,17 +5,17 @@ namespace BidSight.Infrastructure.Configuration;
 public class PostgresSettings
 {
     [ConfigurationKeyName("BIDSIGHTEVENTSTORE_USERNAME")]
-    public string Username { get; set; } = string.Empty;
+    public string Username { get; init; } = string.Empty;
     [ConfigurationKeyName("BIDSIGHTEVENTSTORE_PASSWORD")]
-    public string Password { get; set; } = string.Empty;
+    public string Password { get; init; } = string.Empty;
     [ConfigurationKeyName("BIDSIGHTREADMODEL_DATABASE")]
-    public string ReadDataBase { get; set; } = string.Empty;
+    public string ReadDataBase { get; init; } = string.Empty;
     [ConfigurationKeyName("BIDSIGHTEVENTSTORE_DATABASE")]
-    public string Database { get; set; } = string.Empty;
+    public string Database { get; init; } = string.Empty;
     [ConfigurationKeyName("BIDSIGHTEVENTSTORE_HOST")]
-    public string Host { get; set; } = string.Empty;
+    public string Host { get; init; } = string.Empty;
     [ConfigurationKeyName("BIDSIGHTEVENTSTORE_PORT")]
-    public int Port { get; set; } = 5432;
+    public int Port { get; init; } = 5432;
     
     public string GetConnectionString()
     {

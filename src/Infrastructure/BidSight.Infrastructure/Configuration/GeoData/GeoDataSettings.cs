@@ -3,6 +3,6 @@
 public class GeoDataSettings
 {
     public const string SectionName = "GeoData";
-    public string BaseUrl { get; set; }
-    public string ApiKey { get; set; }
+    public string BaseUrl { get; init; } = string.Empty;
+    public string ApiKey { get; init; } = string.Empty;
 }
