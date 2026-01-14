@@ -43,7 +43,6 @@
             .Select(g => new ProviderGroup
             {
                 ProviderId = g.Key,
-                Name = !string.IsNullOrEmpty(g.First().Name) ? g.First().Name : g.Key,
                 IsSelected = false
             })
             .ToList();
@@ -95,7 +94,7 @@
                 .ToList() ?? new List<Provider>();
             
             // Kald API for at hente provider resources og plot dem på kortet
-            currentProviderResources = await Proxy.GetProviderResources(provider.ProviderId);
+            currentProviderResources = await Proxy.GetBidsForResource(provider.ProviderId);
             await PlotResourcesOnMap(currentProviderResources);
             
             Console.WriteLine($"Provider {provider.ProviderId} selected - loaded {currentProviderResources.Count} resources");
@@ -156,7 +155,6 @@
         foreach (var resource in resources)
         {
             var resourceId = resource.ResourceId;
-            var resourceName = resource.Name.Replace("'", "\\'"); // Escape single quotes
             var lat = resource.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
             var lng = resource.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
             
@@ -164,7 +162,7 @@
                 if (window.bidSightMap) {{
                     var marker = L.marker([{lat}, {lng}])
                         .addTo(window.bidSightMap)
-                        .bindPopup('{resourceName}');
+                        .bindPopup('{resourceId}');
                     
                     marker.resourceId = '{resourceId}';
                     
@@ -196,7 +194,6 @@
             .Select(r => new Provider
             {
                 ProviderId = r.ResourceId,
-                Name = r.Name,
                 Date = r.Date,
                 SimpleBids = r.SimpleBids,
                 TechnicalLinkedBids = r.TechnicalLinkedBids,
@@ -206,12 +203,12 @@
             .ToList();
         
         // Update statistics box to show resource stats
-        statisticsTitle = clickedResource.Name;
+        statisticsTitle = clickedResource.ResourceId;
         selectedDailyStats = resourceDailyStats;
         
         StateHasChanged();
         
-        Console.WriteLine($"Resource {clickedResource.Name} clicked - showing statistics for {resourceDailyStats.Count} days");
+        Console.WriteLine($"Resource {clickedResource.ResourceId} clicked - showing statistics for {resourceDailyStats.Count} days");
     }
     
     private async Task ClearMapMarkers()
