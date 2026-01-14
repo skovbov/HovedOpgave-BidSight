@@ -43,7 +43,7 @@
                                 @foreach (var grid in _gridLines)
                                 {
                                     <line x1="@ChartLeft" y1="@grid.Y.ToString(CultureInfo.InvariantCulture)" x2="@ChartRight" y2="@grid.Y.ToString(CultureInfo.InvariantCulture)" stroke="#eee" />
-                                    <text x="@(ChartLeft - 5)" y="@((grid.Y + 4).ToString(CultureInfo.InvariantCulture))" text-anchor="end" font-size="10" fill="#666">@grid.Label</text>
+                                    @:<text x="@(ChartLeft - 5)" y="@((grid.Y + 4).ToString(CultureInfo.InvariantCulture))" text-anchor="end" font-size="10" fill="#666">@grid.Label</text>
                                 }
 
                                 <!-- Axes -->
@@ -53,7 +53,7 @@
                                 <!-- Date Labels -->
                                 @foreach (var label in _dateLabels)
                                 {
-                                    <text x="@label.X.ToString(CultureInfo.InvariantCulture)" y="@((ChartBottom + 20).ToString(CultureInfo.InvariantCulture))" text-anchor="middle" font-size="10" fill="#666">@label.Text</text>
+                                    @:<text x="@label.X.ToString(CultureInfo.InvariantCulture)" y="@((ChartBottom + 20).ToString(CultureInfo.InvariantCulture))" text-anchor="middle" font-size="10" fill="#666">@label.Text</text>
                                 }
 
                                 <!-- Data Lines -->
@@ -304,4 +304,3 @@
         return (double)value / dayMax * 100;
     }
 }
-
