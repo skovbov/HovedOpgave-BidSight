@@ -175,12 +175,18 @@
         if (DailyStats == null || !DailyStats.Any())
             return 100;
         
-        return new[] {
-            DailyStats.Max(s => s.SimpleBids),
-            DailyStats.Max(s => s.TechnicalLinkedBids),
-            DailyStats.Max(s => s.MultipartBids),
-            DailyStats.Max(s => s.ExclusiveBids)
-        }.Max();
+        // Find the actual maximum value across all bid types for all days
+        var maxValue = 0;
+        
+        foreach (var stat in DailyStats)
+        {
+            maxValue = Math.Max(maxValue, stat.SimpleBids);
+            maxValue = Math.Max(maxValue, stat.TechnicalLinkedBids);
+            maxValue = Math.Max(maxValue, stat.MultipartBids);
+            maxValue = Math.Max(maxValue, stat.ExclusiveBids);
+        }
+        
+        return Math.Max(maxValue, 10); // Ensure minimum scale of 10
     }
     
     private double GetBarWidth(int value)
@@ -298,22 +304,12 @@
             for (int i = 0; i < filteredStats.Count; i++)
             {
                 var x = 50 + (i * stepX);
-                var value = valueSelector(filteredStats[i]);
+                var bidValue = valueSelector(filteredStats[i]);
                 
-                // Fix Y calculation - if value is 0, put it at bottom (290)
-                // If value equals maxValue, put it at top (30)
-                double y;
-                if (value == 0)
-                {
-                    y = 290; // Bottom of chart
-                }
-                else
-                {
-                    var normalizedValue = (double)value / maxValue; // 0.0 to 1.0
-                    y = 290 - (normalizedValue * 260); // Scale from 290 (bottom) to 30 (top)
-                }
+                // Calculate Y coordinate: 0 bids = bottom (290), maxValue bids = top (30)
+                var y = 290 - ((double)bidValue / maxValue * 260);
                 
-                // Ensure Y is within bounds
+                // Ensure Y is within chart bounds
                 y = Math.Max(30, Math.Min(290, y));
                 
                 if (i == 0)
@@ -355,21 +351,12 @@
             for (int i = 0; i < filteredStats.Count; i++)
             {
                 var x = 50 + (i * stepX);
-                var value = valueSelector(filteredStats[i]);
+                var bidValue = valueSelector(filteredStats[i]);
                 
-                // Use same Y calculation as RenderLine
-                double y;
-                if (value == 0)
-                {
-                    y = 290; // Bottom of chart
-                }
-                else
-                {
-                    var normalizedValue = (double)value / maxValue; // 0.0 to 1.0
-                    y = 290 - (normalizedValue * 260); // Scale from 290 (bottom) to 30 (top)
-                }
+                // Calculate Y coordinate: 0 bids = bottom (290), maxValue bids = top (30)
+                var y = 290 - ((double)bidValue / maxValue * 260);
                 
-                // Ensure Y is within bounds
+                // Ensure Y is within chart bounds
                 y = Math.Max(30, Math.Min(290, y));
                 
                 builder.OpenElement(i * 10, "circle");
