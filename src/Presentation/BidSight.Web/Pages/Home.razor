@@ -1,7 +1,62 @@
 ﻿@page "/"
+@inject IJSRuntime Js
+@layout MapLayout
+@using BidSight.Web.Models
+@using BidSight.Web.Components
 
-<PageTitle>Home</PageTitle>
+<PageTitle>BidSight - Map</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="map-container">
+    <ProviderSidebar 
+        Providers="@providers"
+        IsLoading="@isLoading"
+        OnProviderSelected="@OnProviderSelected" />
+    
+    <div id="map" style="width: 100%; height: 100vh;"></div>
+</div>
 
-Welcome to your new app.
+@code {
+    private List<Provider>? providers;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // TODO: Kald til backend for at hente providers
+        // Eksempel: providers = await Http.GetFromJsonAsync<List<Provider>>("api/providers");
+        
+        // Simulerer loading i 2 sekunder (fjern dette når du kobler til backend)
+        await Task.Delay(2000);
+        
+        // Mock data for at vise UI (fjern dette når du kobler til backend)
+        providers = new List<Provider>
+        {
+            new Provider { Id = 1, Name = "Provider A", IsSelected = false },
+            new Provider { Id = 2, Name = "Provider B", IsSelected = false },
+            new Provider { Id = 3, Name = "Provider C", IsSelected = false },
+            new Provider { Id = 4, Name = "Provider D", IsSelected = false },
+        };
+        
+        isLoading = false;
+    }
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Js.InvokeVoidAsync("eval", @"
+                var map = L.map('map').setView([56.26392, 9.501785], 7);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href=""https://www.openstreetmap.org/copyright"">OpenStreetMap</a> contributors',
+                    maxZoom: 19
+                }).addTo(map);
+            ");
+        }
+    }
+    
+    private void OnProviderSelected(Provider provider)
+    {
+        // TODO: Håndter provider selection - f.eks. filtrer kort data
+        Console.WriteLine($"Provider {provider.Name} selected: {provider.IsSelected}");
+    }
+}
