@@ -9,7 +9,7 @@ public static class BidsEndpoint
         app.MapGet("/providers",
             async (IProviderQuery query) => await query.GetAllProviders());
 
-        app.MapGet("/resource/{resourceId}",
-            async (string resourceId, IRessourceQuery query) => await query.GetRessourcesForProvider(resourceId));
+        app.MapGet("/resource/{providerId}",
+            async (string providerId, IRessourceQuery query) => await query.GetRessourcesForProvider(providerId));
     }
 }
