@@ -44,11 +44,21 @@
         if (firstRender)
         {
             await Js.InvokeVoidAsync("eval", @"
-                var map = L.map('map').setView([56.26392, 9.501785], 7);
+                var map = L.map('map', {
+                    center: [56.26392, 9.501785],
+                    zoom: 7,
+                    zoomControl: false,
+                    dragging: false,
+                    touchZoom: false,
+                    scrollWheelZoom: false,
+                    doubleClickZoom: false,
+                    boxZoom: false,
+                    keyboard: false,
+                    tap: false
+                });
                 
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; <a href=""https://www.openstreetmap.org/copyright"">OpenStreetMap</a> contributors',
-                    maxZoom: 19
+                    attribution: '&copy; <a href=""https://www.openstreetmap.org/copyright"">OpenStreetMap</a> contributors'
                 }).addTo(map);
             ");
         }
