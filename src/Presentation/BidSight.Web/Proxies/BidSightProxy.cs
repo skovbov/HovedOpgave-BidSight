@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+﻿﻿using System.Net.Http.Json;
 using BidSight.Web.Models;
 
 namespace BidSight.Web.Proxies;
@@ -22,12 +22,24 @@ public class BidSightProxy(HttpClient client) : IBidSightProxy
 
         return await respone.Content.ReadFromJsonAsync<Bids>();
     }
+    
+    public async Task<List<Resource>> GetProviderResources(string providerId)
+    {
+        // TODO: Implementer dette API kald
+        var response = await client.GetAsync($"/providers/{providerId}/resources");
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<List<Resource>>();
+    }
 }
 
 public interface IBidSightProxy
 {
     Task<List<Provider>> GetAllBidsForProviders();
     Task<Bids> GetBidsForResource(string resourceId);
+    
+    // TODO: Implementer denne metode til at hente resources for en provider
+    Task<List<Resource>> GetProviderResources(string providerId);
 }
 
 public record Bids(string Test);

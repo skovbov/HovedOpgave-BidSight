@@ -1,0 +1,188 @@
+@using BidSight.Web.Models
+
+@if (DailyStats != null && DailyStats.Any())
+{
+    <div class="statistics-box">
+        <div class="stats-header">
+            <h3>@ProviderId Statistics</h3>
+            <button class="close-btn" @onclick="OnClose">✕</button>
+        </div>
+        
+        <div class="stats-content">
+            else
+            {
+                <div class="stats-summary">
+                    <h4>Total Bids Overview</h4>
+                    <div class="summary-grid">
+                        <div class="summary-item simple">
+                            <span class="count">@GetTotalBids(s => s.SimpleBids)</span>
+                            <span class="label">Simple Bids</span>
+                        </div>
+                        <div class="summary-item technical">
+                            <span class="count">@GetTotalBids(s => s.TechnicalLinkedBids)</span>
+                            <span class="label">Technical Linked</span>
+                        </div>
+                        <div class="summary-item multipart">
+                            <span class="count">@GetTotalBids(s => s.MultipartBids)</span>
+                            <span class="label">Multipart Bids</span>
+                        </div>
+                        <div class="summary-item exclusive">
+                            <span class="count">@GetTotalBids(s => s.ExclusiveBids)</span>
+                            <span class="label">Exclusive Bids</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-section">
+                    <h4>Bid Trends Over Time</h4>
+                    <div class="chart-container">
+                        <svg class="line-chart" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet">
+                            <!-- Y-axis labels -->
+                            <text x="30" y="30" class="axis-label">@GetMaxValue()</text>
+                            <text x="30" y="160" class="axis-label">@(GetMaxValue() / 2)</text>
+                            <text x="30" y="290" class="axis-label">0</text>
+                            
+                            <!-- Grid lines -->
+                            <line x1="50" y1="30" x2="780" y2="30" class="grid-line"/>
+                            <line x1="50" y1="160" x2="780" y2="160" class="grid-line"/>
+                            <line x1="50" y1="290" x2="780" y2="290" class="grid-line"/>
+                            
+                            <!-- Axes -->
+                            <line x1="50" y1="30" x2="50" y2="290" class="axis"/>
+                            <line x1="50" y1="290" x2="780" y2="290" class="axis"/>
+                            
+                            <!-- Lines for each bid type -->
+                            @RenderLine("simple", s => s.SimpleBids, "#4CAF50")
+                            @RenderLine("technical", s => s.TechnicalLinkedBids, "#2196F3")
+                            @RenderLine("multipart", s => s.MultipartBids, "#FF9800")
+                            @RenderLine("exclusive", s => s.ExclusiveBids, "#9C27B0")
+                        </svg>
+                        
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-color simple"></span>
+                                <span>Simple Bids</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color technical"></span>
+                                <span>Technical Linked</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color multipart"></span>
+                                <span>Multipart Bids</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color exclusive"></span>
+                                <span>Exclusive Bids</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-section">
+                    <h4>Daily Breakdown</h4>
+                    <div class="timeline-list">
+                        @foreach (var stat in DailyStats.OrderByDescending(s => s.Date))
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-date">@stat.Date.ToString("dd/MM/yyyy")</div>
+                                <div class="timeline-bars">
+                                    <div class="bar-row">
+                                        <span class="bar-label">Simple:</span>
+                                        <div class="bar simple" style="width: @GetBarWidth(stat.SimpleBids)%"></div>
+                                        <span class="bar-value">@stat.SimpleBids</span>
+                                    </div>
+                                    <div class="bar-row">
+                                        <span class="bar-label">Technical:</span>
+                                        <div class="bar technical" style="width: @GetBarWidth(stat.TechnicalLinkedBids)%"></div>
+                                        <span class="bar-value">@stat.TechnicalLinkedBids</span>
+                                    </div>
+                                    <div class="bar-row">
+                                        <span class="bar-label">Multipart:</span>
+                                        <div class="bar multipart" style="width: @GetBarWidth(stat.MultipartBids)%"></div>
+                                        <span class="bar-value">@stat.MultipartBids</span>
+                                    </div>
+                                    <div class="bar-row">
+                                        <span class="bar-label">Exclusive:</span>
+                                        <div class="bar exclusive" style="width: @GetBarWidth(stat.ExclusiveBids)%"></div>
+                                        <span class="bar-value">@stat.ExclusiveBids</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? ProviderId { get; set; }
+    
+    [Parameter]
+    public List<Provider>? DailyStats { get; set; }
+    
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+    
+    private int GetTotalBids(Func<Provider, int> selector)
+    {
+        return DailyStats?.Sum(selector) ?? 0;
+    }
+    
+    private int GetMaxValue()
+    {
+        if (DailyStats == null || !DailyStats.Any())
+            return 100;
+        
+        return new[] {
+            DailyStats.Max(s => s.SimpleBids),
+            DailyStats.Max(s => s.TechnicalLinkedBids),
+            DailyStats.Max(s => s.MultipartBids),
+            DailyStats.Max(s => s.ExclusiveBids)
+        }.Max();
+    }
+    
+    private double GetBarWidth(int value)
+    {
+        var max = GetMaxValue();
+        if (max == 0) return 0;
+        return (double)value / max * 100;
+    }
+    
+    private RenderFragment RenderLine(string className, Func<Provider, int> valueSelector, string color)
+    {
+        return builder =>
+        {
+            if (DailyStats == null || !DailyStats.Any())
+                return;
+            
+            var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+            var maxValue = GetMaxValue();
+            var stepX = 730.0 / (sortedStats.Count - 1);
+            
+            var pathData = "M ";
+            for (int i = 0; i < sortedStats.Count; i++)
+            {
+                var x = 50 + (i * stepX);
+                var value = valueSelector(sortedStats[i]);
+                var y = 290 - ((double)value / maxValue * 260);
+                
+                pathData += $"{x:F2},{y:F2} ";
+                if (i < sortedStats.Count - 1)
+                    pathData += "L ";
+            }
+            
+            builder.OpenElement(0, "path");
+            builder.AddAttribute(1, "d", pathData);
+            builder.AddAttribute(2, "class", $"line {className}");
+            builder.AddAttribute(3, "stroke", color);
+            builder.AddAttribute(4, "stroke-width", "2");
+            builder.AddAttribute(5, "fill", "none");
+            builder.CloseElement();
+        };
+    }
+}
+

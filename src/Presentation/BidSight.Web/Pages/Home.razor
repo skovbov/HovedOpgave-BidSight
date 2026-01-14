@@ -10,20 +10,41 @@
 
 <div class="map-container">
     <ProviderSidebar 
-        Providers="@providers"
+        Providers="@providerGroups"
         IsLoading="@isLoading"
         OnProviderSelected="@OnProviderSelected" />
+    
+    <StatisticsBox 
+        ProviderId="@selectedProviderId"
+        DailyStats="@selectedProviderDailyStats"
+        OnClose="@OnCloseStatistics" />
     
     <div id="map" style="width: 100%; height: 100vh;"></div>
 </div>
 
 @code {
-    private List<Provider>? providers;
+    private List<ProviderGroup>? providerGroups;
+    private List<Provider>? allProviderData;
     private bool isLoading = true;
+    private List<Provider>? selectedProviderDailyStats;
+    private string? selectedProviderId;
+    private string? currentSelectedProviderId;
 
     protected override async Task OnInitializedAsync()
     {
-        providers = await Proxy.GetAllBidsForProviders();
+        // Hent alle providers med alle deres daglige data
+        allProviderData = await Proxy.GetAllBidsForProviders();
+        
+        // Lav en distinct liste af providers til sidebaren
+        providerGroups = allProviderData
+            .GroupBy(p => p.ProviderId)
+            .Select(g => new ProviderGroup
+            {
+                ProviderId = g.Key,
+                Name = !string.IsNullOrEmpty(g.First().Name) ? g.First().Name : g.Key,
+                IsSelected = false
+            })
+            .ToList();
         
         isLoading = false;
     }
@@ -49,13 +70,111 @@
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: '&copy; <a href=""https://www.openstreetmap.org/copyright"">OpenStreetMap</a> contributors'
                 }).addTo(map);
+                
+                // Store map globally for marker management
+                window.bidSightMap = map;
+                window.bidSightMarkers = [];
             ");
         }
     }
     
-    private void OnProviderSelected(Provider provider)
+    private async Task OnProviderSelected(ProviderGroup provider)
     {
-        // TODO: Håndter provider selection - f.eks. filtrer kort data
-        Console.WriteLine($"Provider {provider.ProviderId} selected: {provider.IsSelected}");
+        if (provider.IsSelected)
+        {
+            // Provider was just selected - show statistics using already loaded data
+            currentSelectedProviderId = provider.ProviderId;
+            selectedProviderId = provider.ProviderId;
+            
+            // Hent alle daglige stats for denne provider fra allProviderData
+            selectedProviderDailyStats = allProviderData?
+                .Where(p => p.ProviderId == provider.ProviderId)
+                .OrderBy(p => p.Date)
+                .ToList() ?? new List<Provider>();
+            
+            // TODO: Kald API for at hente provider resources og plot dem på kortet
+            // var resources = await Proxy.GetProviderResources(provider.ProviderId);
+            // await PlotResourcesOnMap(resources);
+            
+            Console.WriteLine($"Provider {provider.ProviderId} selected - showing statistics for {selectedProviderDailyStats.Count} days");
+        }
+        else
+        {
+            // Provider was deselected
+            if (currentSelectedProviderId == provider.ProviderId)
+            {
+                // Clear statistics box and remove markers
+                selectedProviderDailyStats = null;
+                selectedProviderId = null;
+                currentSelectedProviderId = null;
+                
+                // TODO: Fjern markers fra kortet
+                await ClearMapMarkers();
+                
+                Console.WriteLine($"Provider {provider.ProviderId} deselected - clearing statistics and markers");
+            }
+        }
+        
+        StateHasChanged();
+    }
+    
+    private async Task OnCloseStatistics()
+    {
+        selectedProviderDailyStats = null;
+        selectedProviderId = null;
+        
+        // Deselect the provider in the sidebar
+        if (currentSelectedProviderId != null)
+        {
+            var provider = providerGroups?.FirstOrDefault(p => p.ProviderId == currentSelectedProviderId);
+            if (provider != null)
+            {
+                provider.IsSelected = false;
+            }
+            currentSelectedProviderId = null;
+        }
+        
+        // Fjern markers fra kortet
+        await ClearMapMarkers();
+        
+        StateHasChanged();
+    }
+    
+    // TODO: Implementer denne metode til at plotte resources på kortet
+    private async Task PlotResourcesOnMap(List<Resource> resources)
+    {
+        // Clear existing markers first
+        await Js.InvokeVoidAsync("eval", @"
+            if (window.bidSightMarkers) {
+                window.bidSightMarkers.forEach(marker => marker.remove());
+                window.bidSightMarkers = [];
+            }
+        ");
+        
+        // Add new markers for each resource
+        foreach (var resource in resources)
+        {
+            var jsCode = $@"
+                if (window.bidSightMap) {{
+                    var marker = L.marker([{resource.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 
+                                          {resource.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}])
+                        .addTo(window.bidSightMap)
+                        .bindPopup('{resource.Name}');
+                    window.bidSightMarkers.push(marker);
+                }}
+            ";
+            await Js.InvokeVoidAsync("eval", jsCode);
+        }
+    }
+    
+    // TODO: Implementer denne metode til at fjerne alle markers
+    private async Task ClearMapMarkers()
+    {
+        await Js.InvokeVoidAsync("eval", @"
+            if (window.bidSightMarkers) {
+                window.bidSightMarkers.forEach(marker => marker.remove());
+                window.bidSightMarkers = [];
+            }
+        ");
     }
 }

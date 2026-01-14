@@ -26,7 +26,7 @@
                 {
                     <li class="provider-item @(provider.IsSelected ? "selected" : "")"
                         @onclick="() => OnProviderClick(provider)">
-                        <span class="provider-name">@provider.ProviderId</span>
+                        <span class="provider-name">@provider.Name</span>
                         @if (provider.IsSelected)
                         {
                             <span class="checkmark">✓</span>
@@ -40,15 +40,15 @@
 
 @code {
     [Parameter]
-    public List<Provider>? Providers { get; set; }
+    public List<ProviderGroup>? Providers { get; set; }
     
     [Parameter]
     public bool IsLoading { get; set; }
     
     [Parameter]
-    public EventCallback<Provider> OnProviderSelected { get; set; }
+    public EventCallback<ProviderGroup> OnProviderSelected { get; set; }
     
-    private async Task OnProviderClick(Provider provider)
+    private async Task OnProviderClick(ProviderGroup provider)
     {
         provider.IsSelected = !provider.IsSelected;
         await OnProviderSelected.InvokeAsync(provider);
