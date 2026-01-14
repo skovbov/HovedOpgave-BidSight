@@ -181,34 +181,37 @@
     [JSInvokable]
     public async Task OnResourceMarkerClicked(string resourceId)
     {
-        if (currentProviderResources == null) return;
-        
-        // Find the clicked resource
-        var clickedResource = currentProviderResources.FirstOrDefault(r => r.ResourceId == resourceId);
-        if (clickedResource == null) return;
-        
-        // Group resources by resourceId and date to get daily stats for this resource
-        var resourceDailyStats = currentProviderResources
-            .Where(r => r.ResourceId == resourceId)
-            .OrderBy(r => r.Date)
-            .Select(r => new Provider
-            {
-                ProviderId = r.ResourceId,
-                Date = r.Date,
-                SimpleBids = r.SimpleBids,
-                TechnicalLinkedBids = r.TechnicalLinkedBids,
-                MultipartBids = r.MultipartBids,
-                ExclusiveBids = r.ExclusiveBids
-            })
-            .ToList();
-        
-        // Update statistics box to show resource stats
-        statisticsTitle = clickedResource.ResourceId;
-        selectedDailyStats = resourceDailyStats;
-        
-        StateHasChanged();
-        
-        Console.WriteLine($"Resource {clickedResource.ResourceId} clicked - showing statistics for {resourceDailyStats.Count} days");
+        await InvokeAsync(() =>
+        {
+            if (currentProviderResources == null) return;
+            
+            // Find the clicked resource
+            var clickedResource = currentProviderResources.FirstOrDefault(r => r.ResourceId == resourceId);
+            if (clickedResource == null) return;
+            
+            // Group resources by resourceId and date to get daily stats for this resource
+            var resourceDailyStats = currentProviderResources
+                .Where(r => r.ResourceId == resourceId)
+                .OrderBy(r => r.Date)
+                .Select(r => new Provider
+                {
+                    ProviderId = r.ResourceId,
+                    Date = r.Date,
+                    SimpleBids = r.SimpleBids,
+                    TechnicalLinkedBids = r.TechnicalLinkedBids,
+                    MultipartBids = r.MultipartBids,
+                    ExclusiveBids = r.ExclusiveBids
+                })
+                .ToList();
+            
+            // Update statistics box to show resource stats
+            statisticsTitle = resourceId;
+            selectedDailyStats = resourceDailyStats;
+            
+            StateHasChanged();
+            
+            Console.WriteLine($"Resource {resourceId} clicked - showing statistics for {resourceDailyStats.Count} days");
+        });
     }
     
     private async Task ClearMapMarkers()
