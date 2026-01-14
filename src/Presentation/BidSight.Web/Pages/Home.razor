@@ -85,7 +85,7 @@
         {
             // Provider was just selected
             currentSelectedProviderId = provider.ProviderId;
-            statisticsTitle = provider.Name;
+            statisticsTitle = provider.ProviderId;
             
             // Hent alle daglige stats for denne provider fra allProviderData
             selectedDailyStats = allProviderData?
@@ -94,7 +94,7 @@
                 .ToList() ?? new List<Provider>();
             
             // Kald API for at hente provider resources og plot dem på kortet
-            currentProviderResources = await Proxy.GetBidsForResource(provider.ProviderId);
+            currentProviderResources = await Proxy.GetProviderResources(provider.ProviderId);
             await PlotResourcesOnMap(currentProviderResources);
             
             Console.WriteLine($"Provider {provider.ProviderId} selected - loaded {currentProviderResources.Count} resources");

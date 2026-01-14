@@ -14,20 +14,20 @@ public class BidSightProxy(HttpClient client) : IBidSightProxy
         return await response.Content.ReadFromJsonAsync<List<Provider>>();
     }
 
-    public async Task<List<Resource>> GetBidsForResource(string resourceId)
+    public async Task<List<Resource>> GetProviderResources(string providerId)
     {
-        // TODO Mangler
-        var respone = await client.GetAsync($"resource/{resourceId}");
-        respone.EnsureSuccessStatusCode();
+        // TODO: Implementer dette API kald
+        var response = await client.GetAsync($"/providers/{providerId}/resources");
+        response.EnsureSuccessStatusCode();
 
-        return await respone.Content.ReadFromJsonAsync<List<Resource>>();
+        return await response.Content.ReadFromJsonAsync<List<Resource>>();
     }
 }
 
 public interface IBidSightProxy
 {
     Task<List<Provider>> GetAllBidsForProviders();
-    Task<List<Resource>> GetBidsForResource(string resourceId);
+    Task<List<Resource>> GetProviderResources(string providerId);
 }
 
 public record Bids(string Test);
