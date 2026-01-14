@@ -50,26 +50,7 @@
                             <line x1="50" y1="290" x2="780" y2="290" class="axis"/>
                             
                             <!-- X-axis date labels -->
-                            @if (DailyStats != null && DailyStats.Any())
-                            {
-                                var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
-                                var stepX = sortedStats.Count > 1 ? 730.0 / (sortedStats.Count - 1) : 0;
-                                
-                                // Show first, middle, and last date
-                                <text x="50" y="310" class="date-label">@sortedStats.First().Date.ToString("dd/MM")</text>
-                                
-                                if (sortedStats.Count > 2)
-                                {
-                                    var middleIndex = sortedStats.Count / 2;
-                                    var middleX = 50 + (middleIndex * stepX);
-                                    <text x="@middleX" y="310" class="date-label" text-anchor="middle">@sortedStats[middleIndex].Date.ToString("dd/MM")</text>
-                                }
-                                
-                                if (sortedStats.Count > 1)
-                                {
-                                    <text x="780" y="310" class="date-label" text-anchor="end">@sortedStats.Last().Date.ToString("dd/MM")</text>
-                                }
-                            }
+                            @RenderDateLabels()
                             
                             <!-- Lines for each bid type -->
                             @RenderLine("simple", s => s.SimpleBids, "#4CAF50")
@@ -207,6 +188,53 @@
         var max = GetMaxValue();
         if (max == 0) return 0;
         return (double)value / max * 100;
+    }
+    
+    private RenderFragment RenderDateLabels()
+    {
+        return builder =>
+        {
+            if (DailyStats == null || !DailyStats.Any())
+                return;
+                
+            var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+            var stepX = sortedStats.Count > 1 ? 730.0 / (sortedStats.Count - 1) : 0;
+            
+            // First date
+            builder.OpenElement(0, "text");
+            builder.AddAttribute(1, "x", "50");
+            builder.AddAttribute(2, "y", "310");
+            builder.AddAttribute(3, "class", "date-label");
+            builder.AddContent(4, sortedStats.First().Date.ToString("dd/MM"));
+            builder.CloseElement();
+            
+            // Middle date (if more than 2 points)
+            if (sortedStats.Count > 2)
+            {
+                var middleIndex = sortedStats.Count / 2;
+                var middleX = 50 + (middleIndex * stepX);
+                
+                builder.OpenElement(10, "text");
+                builder.AddAttribute(11, "x", middleX.ToString("F1"));
+                builder.AddAttribute(12, "y", "310");
+                builder.AddAttribute(13, "class", "date-label");
+                builder.AddAttribute(14, "text-anchor", "middle");
+                builder.AddContent(15, sortedStats[middleIndex].Date.ToString("dd/MM"));
+                builder.CloseElement();
+            }
+            
+            // Last date (if more than 1 point)
+            if (sortedStats.Count > 1)
+            {
+                builder.OpenElement(20, "text");
+                builder.AddAttribute(21, "x", "780");
+                builder.AddAttribute(22, "y", "310");
+                builder.AddAttribute(23, "class", "date-label");
+                builder.AddAttribute(24, "text-anchor", "end");
+                builder.AddContent(25, sortedStats.Last().Date.ToString("dd/MM"));
+                builder.CloseElement();
+            }
+        };
     }
     
     private RenderFragment RenderLine(string className, Func<Provider, int> valueSelector, string color)
