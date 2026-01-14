@@ -4,6 +4,7 @@
 @using BidSight.Web.Models
 @using BidSight.Web.Components
 @using BidSight.Web.Proxies
+@using Microsoft.JSInterop
 @inject IBidSightProxy Proxy
 
 <PageTitle>BidSight - Map</PageTitle>
@@ -15,8 +16,8 @@
         OnProviderSelected="@OnProviderSelected" />
     
     <StatisticsBox 
-        ProviderId="@selectedProviderId"
-        DailyStats="@selectedProviderDailyStats"
+        Title="@statisticsTitle"
+        DailyStats="@selectedDailyStats"
         OnClose="@OnCloseStatistics" />
     
     <div id="map" style="width: 100%; height: 100vh;"></div>
@@ -25,9 +26,10 @@
 @code {
     private List<ProviderGroup>? providerGroups;
     private List<Provider>? allProviderData;
+    private List<Resource>? currentProviderResources;
     private bool isLoading = true;
-    private List<Provider>? selectedProviderDailyStats;
-    private string? selectedProviderId;
+    private List<Provider>? selectedDailyStats;
+    private string? statisticsTitle;
     private string? currentSelectedProviderId;
 
     protected override async Task OnInitializedAsync()
@@ -82,33 +84,33 @@
     {
         if (provider.IsSelected)
         {
-            // Provider was just selected - show statistics using already loaded data
+            // Provider was just selected
             currentSelectedProviderId = provider.ProviderId;
-            selectedProviderId = provider.ProviderId;
+            statisticsTitle = provider.Name;
             
             // Hent alle daglige stats for denne provider fra allProviderData
-            selectedProviderDailyStats = allProviderData?
+            selectedDailyStats = allProviderData?
                 .Where(p => p.ProviderId == provider.ProviderId)
                 .OrderBy(p => p.Date)
                 .ToList() ?? new List<Provider>();
             
-            // TODO: Kald API for at hente provider resources og plot dem på kortet
-            // var resources = await Proxy.GetProviderResources(provider.ProviderId);
-            // await PlotResourcesOnMap(resources);
+            // Kald API for at hente provider resources og plot dem på kortet
+            currentProviderResources = await Proxy.GetProviderResources(provider.ProviderId);
+            await PlotResourcesOnMap(currentProviderResources);
             
-            Console.WriteLine($"Provider {provider.ProviderId} selected - showing statistics for {selectedProviderDailyStats.Count} days");
+            Console.WriteLine($"Provider {provider.ProviderId} selected - loaded {currentProviderResources.Count} resources");
         }
         else
         {
             // Provider was deselected
             if (currentSelectedProviderId == provider.ProviderId)
             {
-                // Clear statistics box and remove markers
-                selectedProviderDailyStats = null;
-                selectedProviderId = null;
+                // Clear everything
+                selectedDailyStats = null;
+                statisticsTitle = null;
                 currentSelectedProviderId = null;
+                currentProviderResources = null;
                 
-                // TODO: Fjern markers fra kortet
                 await ClearMapMarkers();
                 
                 Console.WriteLine($"Provider {provider.ProviderId} deselected - clearing statistics and markers");
@@ -120,8 +122,8 @@
     
     private async Task OnCloseStatistics()
     {
-        selectedProviderDailyStats = null;
-        selectedProviderId = null;
+        selectedDailyStats = null;
+        statisticsTitle = null;
         
         // Deselect the provider in the sidebar
         if (currentSelectedProviderId != null)
@@ -132,6 +134,7 @@
                 provider.IsSelected = false;
             }
             currentSelectedProviderId = null;
+            currentProviderResources = null;
         }
         
         // Fjern markers fra kortet
@@ -140,26 +143,36 @@
         StateHasChanged();
     }
     
-    // TODO: Implementer denne metode til at plotte resources på kortet
     private async Task PlotResourcesOnMap(List<Resource> resources)
     {
         // Clear existing markers first
-        await Js.InvokeVoidAsync("eval", @"
-            if (window.bidSightMarkers) {
-                window.bidSightMarkers.forEach(marker => marker.remove());
-                window.bidSightMarkers = [];
-            }
-        ");
+        await ClearMapMarkers();
         
-        // Add new markers for each resource
+        // Create a DotNetObjectReference to enable JS to call C# methods
+        var dotNetRef = DotNetObjectReference.Create(this);
+        await Js.InvokeVoidAsync("eval", $@"window.blazorInstance = {System.Text.Json.JsonSerializer.Serialize(dotNetRef)};");
+        
+        // Add new markers for each resource with click handler
         foreach (var resource in resources)
         {
+            var resourceId = resource.ResourceId;
+            var resourceName = resource.Name.Replace("'", "\\'"); // Escape single quotes
+            var lat = resource.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var lng = resource.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            
             var jsCode = $@"
                 if (window.bidSightMap) {{
-                    var marker = L.marker([{resource.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}, 
-                                          {resource.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}])
+                    var marker = L.marker([{lat}, {lng}])
                         .addTo(window.bidSightMap)
-                        .bindPopup('{resource.Name}');
+                        .bindPopup('{resourceName}');
+                    
+                    marker.resourceId = '{resourceId}';
+                    
+                    marker.on('click', function() {{
+                        // Call C# method when marker is clicked
+                        DotNet.invokeMethodAsync('BidSight.Web', 'OnResourceMarkerClicked', '{resourceId}');
+                    }});
+                    
                     window.bidSightMarkers.push(marker);
                 }}
             ";
@@ -167,7 +180,40 @@
         }
     }
     
-    // TODO: Implementer denne metode til at fjerne alle markers
+    [JSInvokable]
+    public async Task OnResourceMarkerClicked(string resourceId)
+    {
+        if (currentProviderResources == null) return;
+        
+        // Find the clicked resource
+        var clickedResource = currentProviderResources.FirstOrDefault(r => r.ResourceId == resourceId);
+        if (clickedResource == null) return;
+        
+        // Group resources by resourceId and date to get daily stats for this resource
+        var resourceDailyStats = currentProviderResources
+            .Where(r => r.ResourceId == resourceId)
+            .OrderBy(r => r.Date)
+            .Select(r => new Provider
+            {
+                ProviderId = r.ResourceId,
+                Name = r.Name,
+                Date = r.Date,
+                SimpleBids = r.SimpleBids,
+                TechnicalLinkedBids = r.TechnicalLinkedBids,
+                MultipartBids = r.MultipartBids,
+                ExclusiveBids = r.ExclusiveBids
+            })
+            .ToList();
+        
+        // Update statistics box to show resource stats
+        statisticsTitle = clickedResource.Name;
+        selectedDailyStats = resourceDailyStats;
+        
+        StateHasChanged();
+        
+        Console.WriteLine($"Resource {clickedResource.Name} clicked - showing statistics for {resourceDailyStats.Count} days");
+    }
+    
     private async Task ClearMapMarkers()
     {
         await Js.InvokeVoidAsync("eval", @"

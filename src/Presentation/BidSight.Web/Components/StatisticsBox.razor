@@ -4,7 +4,7 @@
 {
     <div class="statistics-box">
         <div class="stats-header">
-            <h3>@ProviderId Statistics</h3>
+            <h3>@Title Statistics</h3>
             <button class="close-btn" @onclick="OnClose">✕</button>
         </div>
         
@@ -119,7 +119,7 @@
 
 @code {
     [Parameter]
-    public string? ProviderId { get; set; }
+    public string? Title { get; set; }
     
     [Parameter]
     public List<Provider>? DailyStats { get; set; }
