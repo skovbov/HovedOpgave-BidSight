@@ -182,6 +182,12 @@
     text-anchor: end;
 }
 
+.line-chart .date-label {
+    font-size: 10px;
+    fill: #666;
+    text-anchor: start;
+}
+
 .chart-legend {
     display: flex;
     flex-wrap: wrap;
@@ -225,6 +231,40 @@
     font-size: 16px;
     font-weight: 600;
     color: #333;
+}
+
+.date-selector {
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.date-selector label {
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+.date-selector select {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.date-selector select:hover {
+    border-color: #999;
+}
+
+.date-selector select:focus {
+    outline: none;
+    border-color: #2196F3;
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
 }
 
 .timeline-list {

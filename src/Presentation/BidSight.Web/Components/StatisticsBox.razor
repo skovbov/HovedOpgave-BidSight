@@ -34,7 +34,7 @@
                 <div class="chart-section">
                     <h4>Bid Trends Over Time</h4>
                     <div class="chart-container">
-                        <svg class="line-chart" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet">
+                        <svg class="line-chart" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid meet">
                             <!-- Y-axis labels -->
                             <text x="30" y="30" class="axis-label">@GetMaxValue()</text>
                             <text x="30" y="160" class="axis-label">@(GetMaxValue() / 2)</text>
@@ -49,11 +49,39 @@
                             <line x1="50" y1="30" x2="50" y2="290" class="axis"/>
                             <line x1="50" y1="290" x2="780" y2="290" class="axis"/>
                             
+                            <!-- X-axis date labels -->
+                            @if (DailyStats != null && DailyStats.Any())
+                            {
+                                var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+                                var stepX = sortedStats.Count > 1 ? 730.0 / (sortedStats.Count - 1) : 0;
+                                
+                                // Show first, middle, and last date
+                                <text x="50" y="310" class="date-label">@sortedStats.First().Date.ToString("dd/MM")</text>
+                                
+                                if (sortedStats.Count > 2)
+                                {
+                                    var middleIndex = sortedStats.Count / 2;
+                                    var middleX = 50 + (middleIndex * stepX);
+                                    <text x="@middleX" y="310" class="date-label" text-anchor="middle">@sortedStats[middleIndex].Date.ToString("dd/MM")</text>
+                                }
+                                
+                                if (sortedStats.Count > 1)
+                                {
+                                    <text x="780" y="310" class="date-label" text-anchor="end">@sortedStats.Last().Date.ToString("dd/MM")</text>
+                                }
+                            }
+                            
                             <!-- Lines for each bid type -->
                             @RenderLine("simple", s => s.SimpleBids, "#4CAF50")
                             @RenderLine("technical", s => s.TechnicalLinkedBids, "#2196F3")
                             @RenderLine("multipart", s => s.MultipartBids, "#FF9800")
                             @RenderLine("exclusive", s => s.ExclusiveBids, "#9C27B0")
+                            
+                            <!-- Data points -->
+                            @RenderDataPoints("simple", s => s.SimpleBids, "#4CAF50")
+                            @RenderDataPoints("technical", s => s.TechnicalLinkedBids, "#2196F3")
+                            @RenderDataPoints("multipart", s => s.MultipartBids, "#FF9800")
+                            @RenderDataPoints("exclusive", s => s.ExclusiveBids, "#9C27B0")
                         </svg>
                         
                         <div class="chart-legend">
@@ -79,36 +107,47 @@
                 
                 <div class="timeline-section">
                     <h4>Daily Breakdown</h4>
-                    <div class="timeline-list">
-                        @foreach (var stat in DailyStats.OrderByDescending(s => s.Date))
-                        {
+                    <div class="date-selector">
+                        <label for="date-select">Select Date:</label>
+                        <select id="date-select" @onchange="OnDateSelected">
+                            <option value="">-- Choose a date --</option>
+                            @foreach (var stat in DailyStats.OrderByDescending(s => s.Date))
+                            {
+                                <option value="@stat.Date.ToString("O")">@stat.Date.ToString("dd/MM/yyyy")</option>
+                            }
+                        </select>
+                    </div>
+                    
+                    @if (selectedDateStats != null)
+                    {
+                        <div class="timeline-list">
                             <div class="timeline-item">
-                                <div class="timeline-date">@stat.Date.ToString("dd/MM/yyyy")</div>
+                                <div class="timeline-date">@selectedDateStats.Date.ToString("dd/MM/yyyy")</div>
                                 <div class="timeline-bars">
                                     <div class="bar-row">
                                         <span class="bar-label">Simple:</span>
-                                        <div class="bar simple" style="width: @GetBarWidth(stat.SimpleBids)%"></div>
-                                        <span class="bar-value">@stat.SimpleBids</span>
+                                        <div class="bar simple" style="width: @GetBarWidth(selectedDateStats.SimpleBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.SimpleBids</span>
                                     </div>
                                     <div class="bar-row">
                                         <span class="bar-label">Technical:</span>
-                                        <div class="bar technical" style="width: @GetBarWidth(stat.TechnicalLinkedBids)%"></div>
-                                        <span class="bar-value">@stat.TechnicalLinkedBids</span>
+                                        <div class="bar technical" style="width: @GetBarWidth(selectedDateStats.TechnicalLinkedBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.TechnicalLinkedBids</span>
                                     </div>
                                     <div class="bar-row">
                                         <span class="bar-label">Multipart:</span>
-                                        <div class="bar multipart" style="width: @GetBarWidth(stat.MultipartBids)%"></div>
-                                        <span class="bar-value">@stat.MultipartBids</span>
+                                        <div class="bar multipart" style="width: @GetBarWidth(selectedDateStats.MultipartBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.MultipartBids</span>
                                     </div>
                                     <div class="bar-row">
                                         <span class="bar-label">Exclusive:</span>
-                                        <div class="bar exclusive" style="width: @GetBarWidth(stat.ExclusiveBids)%"></div>
-                                        <span class="bar-value">@stat.ExclusiveBids</span>
+                                        <div class="bar exclusive" style="width: @GetBarWidth(selectedDateStats.ExclusiveBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.ExclusiveBids</span>
                                     </div>
                                 </div>
                             </div>
-                        }
-                    </div>
+                        </div>
+                    }
                 </div>
         </div>
     </div>
@@ -123,6 +162,27 @@
     
     [Parameter]
     public EventCallback OnClose { get; set; }
+    
+    private Provider? selectedDateStats;
+    
+    protected override void OnParametersSet()
+    {
+        // Reset selected date when DailyStats changes
+        selectedDateStats = null;
+    }
+    
+    private void OnDateSelected(ChangeEventArgs e)
+    {
+        var dateString = e.Value?.ToString();
+        if (string.IsNullOrEmpty(dateString))
+        {
+            selectedDateStats = null;
+            return;
+        }
+        
+        var selectedDate = DateOnly.Parse(dateString);
+        selectedDateStats = DailyStats?.FirstOrDefault(s => s.Date == selectedDate);
+    }
     
     private int GetTotalBids(Func<Provider, int> selector)
     {
@@ -157,20 +217,40 @@
                 return;
             
             var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+            if (sortedStats.Count < 2)
+                return; // Need at least 2 points for a line
+                
             var maxValue = GetMaxValue();
-            var stepX = 730.0 / (sortedStats.Count - 1);
+            if (maxValue == 0)
+                return; // Avoid division by zero
             
-            var pathData = "M ";
+            // Calculate step size for X-axis (between 50 and 780)
+            var chartWidth = 730.0;
+            var stepX = sortedStats.Count > 1 ? chartWidth / (sortedStats.Count - 1) : 0;
+            
+            // Build SVG path
+            var pathParts = new List<string>();
+            
             for (int i = 0; i < sortedStats.Count; i++)
             {
                 var x = 50 + (i * stepX);
                 var value = valueSelector(sortedStats[i]);
                 var y = 290 - ((double)value / maxValue * 260);
                 
-                pathData += $"{x:F2},{y:F2} ";
-                if (i < sortedStats.Count - 1)
-                    pathData += "L ";
+                // Ensure Y is within bounds
+                y = Math.Max(30, Math.Min(290, y));
+                
+                if (i == 0)
+                {
+                    pathParts.Add($"M {x:F1},{y:F1}");
+                }
+                else
+                {
+                    pathParts.Add($"L {x:F1},{y:F1}");
+                }
             }
+            
+            var pathData = string.Join(" ", pathParts);
             
             builder.OpenElement(0, "path");
             builder.AddAttribute(1, "d", pathData);
@@ -178,7 +258,44 @@
             builder.AddAttribute(3, "stroke", color);
             builder.AddAttribute(4, "stroke-width", "2");
             builder.AddAttribute(5, "fill", "none");
+            builder.AddAttribute(6, "stroke-linejoin", "round");
+            builder.AddAttribute(7, "stroke-linecap", "round");
             builder.CloseElement();
+        };
+    }
+    
+    private RenderFragment RenderDataPoints(string className, Func<Provider, int> valueSelector, string color)
+    {
+        return builder =>
+        {
+            if (DailyStats == null || !DailyStats.Any())
+                return;
+            
+            var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+            var maxValue = GetMaxValue();
+            if (maxValue == 0)
+                return;
+                
+            var chartWidth = 730.0;
+            var stepX = sortedStats.Count > 1 ? chartWidth / (sortedStats.Count - 1) : 0;
+            
+            for (int i = 0; i < sortedStats.Count; i++)
+            {
+                var x = 50 + (i * stepX);
+                var value = valueSelector(sortedStats[i]);
+                var y = 290 - ((double)value / maxValue * 260);
+                
+                // Ensure Y is within bounds
+                y = Math.Max(30, Math.Min(290, y));
+                
+                builder.OpenElement(i * 10, "circle");
+                builder.AddAttribute(i * 10 + 1, "cx", x.ToString("F1"));
+                builder.AddAttribute(i * 10 + 2, "cy", y.ToString("F1"));
+                builder.AddAttribute(i * 10 + 3, "r", "3");
+                builder.AddAttribute(i * 10 + 4, "fill", color);
+                builder.AddAttribute(i * 10 + 5, "class", $"data-point {className}");
+                builder.CloseElement();
+            }
         };
     }
 }
