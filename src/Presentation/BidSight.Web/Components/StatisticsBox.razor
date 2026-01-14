@@ -185,33 +185,72 @@
     
     private double GetBarWidth(int value)
     {
-        var max = GetMaxValue();
-        if (max == 0) return 0;
-        return (double)value / max * 100;
+        if (selectedDateStats == null) return 0;
+        
+        // Get the maximum value for this specific day to show relative proportions
+        var dayMax = new[] {
+            selectedDateStats.SimpleBids,
+            selectedDateStats.TechnicalLinkedBids,
+            selectedDateStats.MultipartBids,
+            selectedDateStats.ExclusiveBids
+        }.Max();
+        
+        if (dayMax == 0) return 0;
+        return (double)value / dayMax * 100;
+    }
+    
+    private List<Provider> GetFilteredStatsForChart()
+    {
+        if (DailyStats == null || !DailyStats.Any())
+            return new List<Provider>();
+        
+        var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+        
+        // If we have too many data points (more than 20), take every nth point
+        if (sortedStats.Count > 20)
+        {
+            var step = sortedStats.Count / 15; // Show about 15 points maximum
+            var filteredStats = new List<Provider>();
+            
+            for (int i = 0; i < sortedStats.Count; i += step)
+            {
+                filteredStats.Add(sortedStats[i]);
+            }
+            
+            // Always include the last point
+            if (filteredStats.Last().Date != sortedStats.Last().Date)
+            {
+                filteredStats.Add(sortedStats.Last());
+            }
+            
+            return filteredStats;
+        }
+        
+        return sortedStats;
     }
     
     private RenderFragment RenderDateLabels()
     {
         return builder =>
         {
-            if (DailyStats == null || !DailyStats.Any())
+            var filteredStats = GetFilteredStatsForChart();
+            if (!filteredStats.Any())
                 return;
                 
-            var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
-            var stepX = sortedStats.Count > 1 ? 730.0 / (sortedStats.Count - 1) : 0;
+            var stepX = filteredStats.Count > 1 ? 730.0 / (filteredStats.Count - 1) : 0;
             
             // First date
             builder.OpenElement(0, "text");
             builder.AddAttribute(1, "x", "50");
             builder.AddAttribute(2, "y", "310");
             builder.AddAttribute(3, "class", "date-label");
-            builder.AddContent(4, sortedStats.First().Date.ToString("dd/MM"));
+            builder.AddContent(4, filteredStats.First().Date.ToString("dd/MM"));
             builder.CloseElement();
             
             // Middle date (if more than 2 points)
-            if (sortedStats.Count > 2)
+            if (filteredStats.Count > 2)
             {
-                var middleIndex = sortedStats.Count / 2;
+                var middleIndex = filteredStats.Count / 2;
                 var middleX = 50 + (middleIndex * stepX);
                 
                 builder.OpenElement(10, "text");
@@ -219,19 +258,19 @@
                 builder.AddAttribute(12, "y", "310");
                 builder.AddAttribute(13, "class", "date-label");
                 builder.AddAttribute(14, "text-anchor", "middle");
-                builder.AddContent(15, sortedStats[middleIndex].Date.ToString("dd/MM"));
+                builder.AddContent(15, filteredStats[middleIndex].Date.ToString("dd/MM"));
                 builder.CloseElement();
             }
             
             // Last date (if more than 1 point)
-            if (sortedStats.Count > 1)
+            if (filteredStats.Count > 1)
             {
                 builder.OpenElement(20, "text");
                 builder.AddAttribute(21, "x", "780");
                 builder.AddAttribute(22, "y", "310");
                 builder.AddAttribute(23, "class", "date-label");
                 builder.AddAttribute(24, "text-anchor", "end");
-                builder.AddContent(25, sortedStats.Last().Date.ToString("dd/MM"));
+                builder.AddContent(25, filteredStats.Last().Date.ToString("dd/MM"));
                 builder.CloseElement();
             }
         };
@@ -241,11 +280,8 @@
     {
         return builder =>
         {
-            if (DailyStats == null || !DailyStats.Any())
-                return;
-            
-            var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
-            if (sortedStats.Count < 2)
+            var filteredStats = GetFilteredStatsForChart();
+            if (filteredStats.Count < 2)
                 return; // Need at least 2 points for a line
                 
             var maxValue = GetMaxValue();
@@ -254,16 +290,28 @@
             
             // Calculate step size for X-axis (between 50 and 780)
             var chartWidth = 730.0;
-            var stepX = sortedStats.Count > 1 ? chartWidth / (sortedStats.Count - 1) : 0;
+            var stepX = filteredStats.Count > 1 ? chartWidth / (filteredStats.Count - 1) : 0;
             
             // Build SVG path
             var pathParts = new List<string>();
             
-            for (int i = 0; i < sortedStats.Count; i++)
+            for (int i = 0; i < filteredStats.Count; i++)
             {
                 var x = 50 + (i * stepX);
-                var value = valueSelector(sortedStats[i]);
-                var y = 290 - ((double)value / maxValue * 260);
+                var value = valueSelector(filteredStats[i]);
+                
+                // Fix Y calculation - if value is 0, put it at bottom (290)
+                // If value equals maxValue, put it at top (30)
+                double y;
+                if (value == 0)
+                {
+                    y = 290; // Bottom of chart
+                }
+                else
+                {
+                    var normalizedValue = (double)value / maxValue; // 0.0 to 1.0
+                    y = 290 - (normalizedValue * 260); // Scale from 290 (bottom) to 30 (top)
+                }
                 
                 // Ensure Y is within bounds
                 y = Math.Max(30, Math.Min(290, y));
@@ -296,22 +344,30 @@
     {
         return builder =>
         {
-            if (DailyStats == null || !DailyStats.Any())
-                return;
-            
-            var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+            var filteredStats = GetFilteredStatsForChart();
             var maxValue = GetMaxValue();
-            if (maxValue == 0)
+            if (maxValue == 0 || !filteredStats.Any())
                 return;
                 
             var chartWidth = 730.0;
-            var stepX = sortedStats.Count > 1 ? chartWidth / (sortedStats.Count - 1) : 0;
+            var stepX = filteredStats.Count > 1 ? chartWidth / (filteredStats.Count - 1) : 0;
             
-            for (int i = 0; i < sortedStats.Count; i++)
+            for (int i = 0; i < filteredStats.Count; i++)
             {
                 var x = 50 + (i * stepX);
-                var value = valueSelector(sortedStats[i]);
-                var y = 290 - ((double)value / maxValue * 260);
+                var value = valueSelector(filteredStats[i]);
+                
+                // Use same Y calculation as RenderLine
+                double y;
+                if (value == 0)
+                {
+                    y = 290; // Bottom of chart
+                }
+                else
+                {
+                    var normalizedValue = (double)value / maxValue; // 0.0 to 1.0
+                    y = 290 - (normalizedValue * 260); // Scale from 290 (bottom) to 30 (top)
+                }
                 
                 // Ensure Y is within bounds
                 y = Math.Max(30, Math.Min(290, y));
