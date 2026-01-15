@@ -19,7 +19,7 @@ public class PostgresSettings
     
     public string GetConnectionString()
     {
-        return $"Host={Host};Port={Port};Database={Database};Username={Username};Password={Password}";
+        return $"Host={Host};Port={Port};Database={Database};Username={Username};Password={Password};Pooling=true;Minimum Pool Size=20;Maximum Pool Size=200;Connection Lifetime=0;Timeout=15;Command Timeout=30;Keepalive=30;";
     }
     
     public string GetConnectionStringForReadDb()
