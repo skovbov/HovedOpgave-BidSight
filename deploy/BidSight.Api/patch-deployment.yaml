@@ -12,8 +12,8 @@ spec:
         - name: bidsight-api
           resources:
             requests:
-              memory: "1280Mi"
-              cpu: "1000m"
+              memory: "1920Mi"
+              cpu: "1500m"
             limits:
               memory: "2560Mi"
-              cpu: "2000m"
+              cpu: "2500m"

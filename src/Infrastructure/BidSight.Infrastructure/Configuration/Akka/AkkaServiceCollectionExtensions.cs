@@ -28,11 +28,11 @@ public static class AkkaServiceCollectionExtensions
                     setup.LogLevel = LogLevel.InfoLevel;
                     setup.AddLoggerFactory(); 
                 })
-                .AddHocon(@"
-                    akka.persistence.journal.sql {
-                        max-concurrent-writes = 6
-                    }
-                ", HoconAddMode.Append)
+                // .AddHocon(@"
+                //     akka.persistence.journal.sql {
+                //         max-concurrent-writes = 6
+                //     }
+                // ", HoconAddMode.Append)
                 .AddHocon(KafkaExtensions.DefaultSettings, HoconAddMode.Append)
                 .WithSqlPersistence(
                     connectionString: postgresSettings.GetConnectionString(),
