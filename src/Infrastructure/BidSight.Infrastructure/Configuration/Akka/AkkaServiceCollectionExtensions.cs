@@ -30,7 +30,7 @@ public static class AkkaServiceCollectionExtensions
                 })
                 .AddHocon(@"
                     akka.persistence.journal.sql {
-                        max-concurrent-writes = 4
+                        max-concurrent-writes = 6
                     }
                 ", HoconAddMode.Append)
                 .AddHocon(KafkaExtensions.DefaultSettings, HoconAddMode.Append)
