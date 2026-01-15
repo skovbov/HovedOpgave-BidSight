@@ -22,5 +22,8 @@ spec:
           ports:
             - containerPort: 80
               protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: bidsight-web-configmap
       imagePullSecrets:
         - name: raskohovedopgaveazurecrio-auth  
