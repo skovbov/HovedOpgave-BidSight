@@ -8,7 +8,7 @@ public class BidSightProxy(HttpClient client) : IBidSightProxy
     public async Task<List<Provider>> GetAllBidsForProviders()
     {
         // TODO Mangler
-        var response = await client.GetAsync($"/providers");
+        var response = await client.GetAsync($"api/providers");
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<List<Provider>>();
@@ -17,7 +17,7 @@ public class BidSightProxy(HttpClient client) : IBidSightProxy
     public async Task<List<Resource>> GetProviderResources(string providerId)
     {
         // TODO: Implementer dette API kald
-        var response = await client.GetAsync($"/resource/{providerId}");
+        var response = await client.GetAsync($"api/resource/{providerId}");
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<List<Resource>>();
