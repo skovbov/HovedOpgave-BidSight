@@ -7,9 +7,8 @@ public class BalancingServiceResourceState
     private readonly HashSet<string> _processedDocumentIds = new();
     public bool HasProcessedDocument(string documentId) => _processedDocumentIds.Contains(documentId);
     
-    public BalancingServiceResourceState Apply(DocumentProcessed processDocument)
+    public void Apply(DocumentProcessed processDocument)
     {
         _processedDocumentIds.Add(processDocument.DocumentId);
-        return this;
     }
 }

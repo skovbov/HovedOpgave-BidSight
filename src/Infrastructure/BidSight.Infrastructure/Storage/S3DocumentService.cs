@@ -1,13 +1,14 @@
 ﻿using Amazon.S3;
 using Amazon.S3.Model;
 using BidSight.Application.Storage;
+using FluentResults;
 using Microsoft.Extensions.Configuration;
 
 namespace BidSight.Infrastructure.Storage;
 
 public class S3DocumentService(IAmazonS3 s3Client, IConfiguration configuration) : IS3DocumentService
 {
-    public async Task<string> GetDocumentAsync(string documentId)
+    public async Task<Result<string>> GetDocumentAsync(string documentId)
     {
         var request = new GetObjectRequest
         {
@@ -18,15 +19,19 @@ public class S3DocumentService(IAmazonS3 s3Client, IConfiguration configuration)
         try
         {
             using var response = await s3Client.GetObjectAsync(request);
-        
+
             using var reader = new StreamReader(response.ResponseStream);
             var xmlContent = await reader.ReadToEndAsync();
-            
-            return xmlContent;
+
+            return Result.Ok<string>(xmlContent);
         }
-        catch (Exception e)
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            return null;
+            return Result.Fail<string>("Not found");
+        }
+        catch (Exception ex)
+        {
+            return Result.Fail<string>($"Unexpected error {ex}");
         }
     }
 }

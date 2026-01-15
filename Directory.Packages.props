@@ -21,6 +21,7 @@
     <PackageVersion Include="AWSSDK.S3" Version="4.0.11.3" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Minio" Version="13.0.1-beta.468" />
     <PackageVersion Include="FluentAssertions" Version="8.8.0" />
+    <PackageVersion Include="FluentResults" Version="4.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.0" />

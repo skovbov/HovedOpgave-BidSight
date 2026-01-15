@@ -1,0 +1,57 @@
+@using BidSight.Web.Models
+
+<div class="provider-sidebar">
+    <div class="sidebar-header">
+        <h3>Providers</h3>
+    </div>
+    
+    <div class="sidebar-content">
+        @if (IsLoading)
+        {
+            <div class="loading-container">
+                <div class="spinner"></div>
+                <p>Loading providers...</p>
+            </div>
+        }
+        else if (Providers == null || !Providers.Any())
+        {
+            <div class="empty-state">
+                <p>No providers found</p>
+            </div>
+        }
+        else
+        {
+            <ul class="provider-list">
+                @foreach (var provider in Providers)
+                {
+                    <li class="provider-item @(provider.IsSelected ? "selected" : "")"
+                        @onclick="() => OnProviderClick(provider)">
+                        <span class="provider-name">@provider.ProviderId</span>
+                        @if (provider.IsSelected)
+                        {
+                            <span class="checkmark">✓</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<ProviderGroup>? Providers { get; set; }
+    
+    [Parameter]
+    public bool IsLoading { get; set; }
+    
+    [Parameter]
+    public EventCallback<ProviderGroup> OnProviderSelected { get; set; }
+    
+    private async Task OnProviderClick(ProviderGroup provider)
+    {
+        provider.IsSelected = !provider.IsSelected;
+        await OnProviderSelected.InvokeAsync(provider);
+    }
+}
+

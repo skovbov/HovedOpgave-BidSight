@@ -13,7 +13,7 @@ public class BalancingServiceResourceActor : ReceivePersistentActor
 {
     private readonly  string _resourceId;
     private readonly IGeoDataProxy _geoDataProxy;
-    private BalancingServiceResourceState _state = new();
+    private readonly BalancingServiceResourceState _state = new();
     private static readonly string[] EventTags = { "resource-event" };
     
     public override string PersistenceId => $"BalancingServiceResource-{_resourceId}";
@@ -23,7 +23,7 @@ public class BalancingServiceResourceActor : ReceivePersistentActor
         _geoDataProxy = geoDataProxy;
 
         CommandAsync<ProcessDocument>(HandleProcessDocument);
-        Recover<DocumentProcessed>(evt => _state = _state.Apply(evt));
+        Recover<DocumentProcessed>(evt => _state.Apply(evt));
     }
 
     private async Task HandleProcessDocument(ProcessDocument cmd)
@@ -51,7 +51,7 @@ public class BalancingServiceResourceActor : ReceivePersistentActor
         {
             if (persistedEvt is Tagged { Payload: DocumentProcessed documentProcessed})
             {
-                _state = _state.Apply(documentProcessed);
+                _state.Apply(documentProcessed);
             }
         });
     }

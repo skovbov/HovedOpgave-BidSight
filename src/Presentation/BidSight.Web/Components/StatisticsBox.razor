@@ -1,0 +1,305 @@
+@using BidSight.Web.Models
+@using Microsoft.AspNetCore.Components.Rendering
+@using System.Globalization
+
+@if (DailyStats != null && DailyStats.Any())
+{
+    <div class="statistics-box">
+        <div class="stats-header">
+            <h3>@Title Statistics</h3>
+            <button class="close-btn" @onclick="OnClose">✕</button>
+        </div>
+        
+        <div class="stats-content">
+                <div class="stats-summary">
+                    <h4>Total Bids Overview</h4>
+                    <div class="summary-grid">
+                        <div class="summary-item simple">
+                            <span class="count">@GetTotalBids(s => s.SimpleBids)</span>
+                            <span class="label">Simple Bids</span>
+                        </div>
+                        <div class="summary-item technical">
+                            <span class="count">@GetTotalBids(s => s.TechnicalLinkedBids)</span>
+                            <span class="label">Technical Linked</span>
+                        </div>
+                        <div class="summary-item multipart">
+                            <span class="count">@GetTotalBids(s => s.MultipartBids)</span>
+                            <span class="label">Multipart Bids</span>
+                        </div>
+                        <div class="summary-item exclusive">
+                            <span class="count">@GetTotalBids(s => s.ExclusiveBids)</span>
+                            <span class="label">Exclusive Bids</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-section">
+                    <h4>Bid Trends Over Time</h4>
+                    <div class="chart-container">
+                        <svg class="line-chart" viewBox="0 0 800 350" preserveAspectRatio="xMidYMid meet">
+                             @if (_isChartReady)
+                            {
+                                <!-- Backround Grid -->
+                                @foreach (var grid in _gridLines)
+                                {
+                                    <line x1="@ChartLeft" y1="@grid.Y.ToString(CultureInfo.InvariantCulture)" x2="@ChartRight" y2="@grid.Y.ToString(CultureInfo.InvariantCulture)" stroke="#eee" />
+                                    @:<text x="@(ChartLeft - 5)" y="@((grid.Y + 4).ToString(CultureInfo.InvariantCulture))" text-anchor="end" font-size="10" fill="#666">@grid.Label</text>
+                                }
+
+                                <!-- Axes -->
+                                <line x1="@ChartLeft" y1="@ChartTop" x2="@ChartLeft" y2="@ChartBottom" stroke="#ccc" />
+                                <line x1="@ChartLeft" y1="@ChartBottom" x2="@ChartRight" y2="@ChartBottom" stroke="#ccc" />
+
+                                <!-- Date Labels -->
+                                @foreach (var label in _dateLabels)
+                                {
+                                    @:<text x="@label.X.ToString(CultureInfo.InvariantCulture)" y="@((ChartBottom + 20).ToString(CultureInfo.InvariantCulture))" text-anchor="middle" font-size="10" fill="#666">@label.Text</text>
+                                }
+
+                                <!-- Data Lines -->
+                                <path d="@_simplePath" stroke="#4CAF50" stroke-width="2" fill="none"/>
+                                <path d="@_technicalPath" stroke="#2196F3" stroke-width="2" fill="none"/>
+                                <path d="@_multipartPath" stroke="#FF9800" stroke-width="2" fill="none"/>
+                                <path d="@_exclusivePath" stroke="#9C27B0" stroke-width="2" fill="none"/>
+                                
+                                <!-- Points for visibility -->
+                                @foreach(var p in _simplePoints) { <circle cx="@p.X.ToString(CultureInfo.InvariantCulture)" cy="@p.Y.ToString(CultureInfo.InvariantCulture)" r="3" fill="#4CAF50"/> }
+                                @foreach(var p in _technicalPoints) { <circle cx="@p.X.ToString(CultureInfo.InvariantCulture)" cy="@p.Y.ToString(CultureInfo.InvariantCulture)" r="3" fill="#2196F3"/> }
+                                @foreach(var p in _multipartPoints) { <circle cx="@p.X.ToString(CultureInfo.InvariantCulture)" cy="@p.Y.ToString(CultureInfo.InvariantCulture)" r="3" fill="#FF9800"/> }
+                                @foreach(var p in _exclusivePoints) { <circle cx="@p.X.ToString(CultureInfo.InvariantCulture)" cy="@p.Y.ToString(CultureInfo.InvariantCulture)" r="3" fill="#9C27B0"/> }
+                            }
+                        </svg>
+                        
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-color simple"></span>
+                                <span>Simple Bids</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color technical"></span>
+                                <span>Technical Linked</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color multipart"></span>
+                                <span>Multipart Bids</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color exclusive"></span>
+                                <span>Exclusive Bids</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-section">
+                    <h4>Daily Breakdown</h4>
+                    <div class="date-selector">
+                        <label for="date-select">Select Date:</label>
+                        <select id="date-select" @onchange="OnDateSelected">
+                            <option value="">-- Choose a date --</option>
+                            @foreach (var stat in DailyStats.OrderByDescending(s => s.Date))
+                            {
+                                <option value="@stat.Date.ToString("O")">@stat.Date.ToString("dd/MM/yyyy")</option>
+                            }
+                        </select>
+                    </div>
+                    
+                    @if (selectedDateStats != null)
+                    {
+                        <div class="timeline-list">
+                            <div class="timeline-item">
+                                <div class="timeline-date">@selectedDateStats.Date.ToString("dd/MM/yyyy")</div>
+                                <div class="timeline-bars">
+                                    <div class="bar-row">
+                                        <span class="bar-label">Simple:</span>
+                                        <div class="bar simple" style="width: @GetBarWidth(selectedDateStats.SimpleBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.SimpleBids</span>
+                                    </div>
+                                    <div class="bar-row">
+                                        <span class="bar-label">Technical:</span>
+                                        <div class="bar technical" style="width: @GetBarWidth(selectedDateStats.TechnicalLinkedBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.TechnicalLinkedBids</span>
+                                    </div>
+                                    <div class="bar-row">
+                                        <span class="bar-label">Multipart:</span>
+                                        <div class="bar multipart" style="width: @GetBarWidth(selectedDateStats.MultipartBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.MultipartBids</span>
+                                    </div>
+                                    <div class="bar-row">
+                                        <span class="bar-label">Exclusive:</span>
+                                        <div class="bar exclusive" style="width: @GetBarWidth(selectedDateStats.ExclusiveBids)%"></div>
+                                        <span class="bar-value">@selectedDateStats.ExclusiveBids</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+    
+    [Parameter]
+    public List<Provider>? DailyStats { get; set; }
+    
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+    
+    private Provider? selectedDateStats;
+    
+    // Chart Drawing State
+    private bool _isChartReady = false;
+    private double _yMax;
+    private const double ChartTop = 30;
+    private const double ChartBottom = 300;
+    private const double ChartHeight = 270;
+    private const double ChartLeft = 50;
+    private const double ChartRight = 780;
+    private const double ChartWidth = 730;
+
+    private List<GridLineData> _gridLines = new();
+    private List<DateLabelData> _dateLabels = new();
+    
+    private string _simplePath = "";
+    private string _technicalPath = "";
+    private string _multipartPath = "";
+    private string _exclusivePath = "";
+    
+    private List<PointData> _simplePoints = new();
+    private List<PointData> _technicalPoints = new();
+    private List<PointData> _multipartPoints = new();
+    private List<PointData> _exclusivePoints = new();
+
+    private record GridLineData(double Y, string Label);
+    private record DateLabelData(double X, string Text);
+    private record PointData(double X, double Y);
+
+    protected override void OnParametersSet()
+    {
+        selectedDateStats = null;
+        CalculateChart();
+    }
+    
+    private void CalculateChart()
+    {
+        _isChartReady = false;
+        _gridLines.Clear();
+        _dateLabels.Clear();
+        _simplePoints.Clear();
+        _technicalPoints.Clear();
+        _multipartPoints.Clear();
+        _exclusivePoints.Clear();
+        
+        if (DailyStats == null || !DailyStats.Any()) return;
+        
+        var sortedStats = DailyStats.OrderBy(s => s.Date).ToList();
+        
+        // 1. Calculate Y Axis Max to fit all data
+        var maxVal = sortedStats.Max(s => 
+            Math.Max(s.SimpleBids, 
+            Math.Max(s.TechnicalLinkedBids, 
+            Math.Max(s.MultipartBids, s.ExclusiveBids))));
+            
+        _yMax = maxVal > 0 ? maxVal * 1.1 : 10; // 10% headroom
+
+        // 2. Generate Grid Lines (0%, 20%, 40%, 60%, 80%, 100%)
+        for (int i = 0; i <= 5; i++)
+        {
+            double ratio = i / 5.0;
+            double val = _yMax * ratio;
+            double y = ChartBottom - (ratio * ChartHeight);
+            _gridLines.Add(new GridLineData(y, val.ToString("N0")));
+        }
+
+        // 3. X Axis Calculation
+        var minDate = sortedStats.First().Date;
+        var maxDate = sortedStats.Last().Date;
+        var totalDays = (double)(maxDate.DayNumber - minDate.DayNumber);
+        if (totalDays == 0) totalDays = 1;
+
+        // 4. Generate Points and Paths
+        _simplePoints = GeneratePoints(sortedStats, s => s.SimpleBids, minDate, totalDays);
+        _technicalPoints = GeneratePoints(sortedStats, s => s.TechnicalLinkedBids, minDate, totalDays);
+        _multipartPoints = GeneratePoints(sortedStats, s => s.MultipartBids, minDate, totalDays);
+        _exclusivePoints = GeneratePoints(sortedStats, s => s.ExclusiveBids, minDate, totalDays);
+
+        _simplePath = PointsToPath(_simplePoints);
+        _technicalPath = PointsToPath(_technicalPoints);
+        _multipartPath = PointsToPath(_multipartPoints);
+        _exclusivePath = PointsToPath(_exclusivePoints);
+
+        // 5. Generate Date Labels (Start and End)
+        _dateLabels.Add(new DateLabelData(ChartLeft, minDate.ToString("dd/MM")));
+        if (totalDays > 1)
+        {
+             _dateLabels.Add(new DateLabelData(ChartRight, maxDate.ToString("dd/MM")));
+        }
+        
+        _isChartReady = true;
+    }
+
+    private List<PointData> GeneratePoints(List<Provider> data, Func<Provider, int> selector, DateOnly minDate, double totalDays)
+    {
+        var points = new List<PointData>();
+        foreach (var item in data)
+        {
+            double daysDiff = item.Date.DayNumber - minDate.DayNumber;
+            double xRatio = daysDiff / totalDays;
+            double x = ChartLeft + (xRatio * ChartWidth);
+
+            double val = selector(item);
+            double yRatio = val / _yMax;
+            double y = ChartBottom - (yRatio * ChartHeight);
+            
+            points.Add(new PointData(x, y));
+        }
+        return points;
+    }
+
+    private string PointsToPath(List<PointData> points)
+    {
+        if (!points.Any()) return "";
+        var parts = points.Select((p, i) => 
+            (i == 0 ? "M" : "L") + " " + p.X.ToString(CultureInfo.InvariantCulture) + " " + p.Y.ToString(CultureInfo.InvariantCulture));
+        return string.Join(" ", parts);
+    }
+    
+    private void OnDateSelected(ChangeEventArgs e)
+    {
+        var dateString = e.Value?.ToString();
+        if (string.IsNullOrEmpty(dateString))
+        {
+            selectedDateStats = null;
+            return;
+        }
+        
+        if (DateOnly.TryParse(dateString, CultureInfo.InvariantCulture, DateTimeStyles.None, out var selectedDate) || DateOnly.TryParse(dateString, out selectedDate))
+        {
+             selectedDateStats = DailyStats?.FirstOrDefault(s => s.Date == selectedDate);
+        }
+    }
+    
+    private int GetTotalBids(Func<Provider, int> selector)
+    {
+        return DailyStats?.Sum(selector) ?? 0;
+    }
+    
+    private double GetBarWidth(int value)
+    {
+        if (selectedDateStats == null) return 0;
+        
+        var dayMax = new[] {
+            selectedDateStats.SimpleBids,
+            selectedDateStats.TechnicalLinkedBids,
+            selectedDateStats.MultipartBids,
+            selectedDateStats.ExclusiveBids
+        }.Max();
+        
+        if (dayMax == 0) return 0;
+        return (double)value / dayMax * 100;
+    }
+}

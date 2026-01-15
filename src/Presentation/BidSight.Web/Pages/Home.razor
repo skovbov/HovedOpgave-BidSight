@@ -1,7 +1,193 @@
 ﻿@page "/"
+@inject IJSRuntime Js
+@layout MapLayout
+@using BidSight.Web.Models
+@using BidSight.Web.Components
+@using BidSight.Web.Proxies
+@inject IBidSightProxy Proxy
 
-<PageTitle>Home</PageTitle>
+<PageTitle>BidSight - Map</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="map-container">
+    <ProviderSidebar 
+        Providers="@providerGroups"
+        IsLoading="@isLoading"
+        OnProviderSelected="@OnProviderSelected" />
+    
+    <StatisticsBox 
+        Title="@statisticsTitle"
+        DailyStats="@selectedDailyStats"
+        OnClose="@OnCloseStatistics" />
+    
+    <div id="map" style="width: 100%; height: 100vh;"></div>
+</div>
 
-Welcome to your new app.
+@code {
+    private List<ProviderGroup>? providerGroups;
+    private List<Provider>? allProviderData;
+    private List<Resource>? currentProviderResources;
+    private bool isLoading = true;
+    private List<Provider>? selectedDailyStats;
+    private string? statisticsTitle;
+    private string? currentSelectedProviderId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        allProviderData = await Proxy.GetAllBidsForProviders();
+        
+        providerGroups = allProviderData
+            .GroupBy(p => p.ProviderId)
+            .Select(g => new ProviderGroup
+            {
+                ProviderId = g.Key,
+                IsSelected = false
+            })
+            .ToList();
+        
+        isLoading = false;
+    }
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Js.InvokeVoidAsync("eval", @"
+                var map = L.map('map', {
+                    center: [56.26392, 9.501785],
+                    zoom: 7,
+                    zoomControl: false,
+                    dragging: false,
+                    touchZoom: false,
+                    scrollWheelZoom: false,
+                    doubleClickZoom: false,
+                    boxZoom: false,
+                    keyboard: false,
+                    tap: false
+                });
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href=""https://www.openstreetmap.org/copyright"">OpenStreetMap</a> contributors'
+                }).addTo(map);
+                
+                // Store map globally for marker management
+                window.bidSightMap = map;
+                window.bidSightMarkers = [];
+            ");
+        }
+    }
+    
+    private async Task OnProviderSelected(ProviderGroup provider)
+    {
+        if (provider.IsSelected)
+        {
+            currentSelectedProviderId = provider.ProviderId;
+            statisticsTitle = provider.ProviderId;
+            
+            selectedDailyStats = allProviderData?
+                .Where(p => p.ProviderId == provider.ProviderId)
+                .OrderBy(p => p.Date)
+                .ToList() ?? new List<Provider>();
+            
+            currentProviderResources = await Proxy.GetProviderResources(provider.ProviderId);
+            await PlotResourcesOnMap(currentProviderResources);
+            
+            Console.WriteLine($"Provider {provider.ProviderId} selected - loaded {currentProviderResources.Count} resources");
+        }
+        else
+        {
+            if (currentSelectedProviderId == provider.ProviderId)
+            {
+                selectedDailyStats = null;
+                statisticsTitle = null;
+                currentSelectedProviderId = null;
+                currentProviderResources = null;
+                
+                await ClearMapMarkers();
+                
+                Console.WriteLine($"Provider {provider.ProviderId} deselected - clearing statistics and markers");
+            }
+        }
+        
+        StateHasChanged();
+    }
+    
+    private async Task OnCloseStatistics()
+    {
+        selectedDailyStats = null;
+        statisticsTitle = null;
+        
+        if (currentSelectedProviderId != null)
+        {
+            var provider = providerGroups?.FirstOrDefault(p => p.ProviderId == currentSelectedProviderId);
+            if (provider != null)
+            {
+                provider.IsSelected = false;
+            }
+            currentSelectedProviderId = null;
+            currentProviderResources = null;
+        }
+        
+        await ClearMapMarkers();
+        
+        StateHasChanged();
+    }
+    
+    private async Task PlotResourcesOnMap(List<Resource> resources)
+    {
+        await ClearMapMarkers();
+        
+        var dotNetRef = DotNetObjectReference.Create(this);
+        
+        foreach (var resource in resources)
+        {
+            var resourceId = resource.ResourceId;
+            var lat = resource.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var lng = resource.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            
+            await Js.InvokeVoidAsync("addMarkerWithCallback", dotNetRef, lat, lng, resourceId);
+        }
+    }
+    
+    [JSInvokable]
+    public async Task OnResourceMarkerClicked(string resourceId)
+    {
+        await InvokeAsync(() =>
+        {
+            if (currentProviderResources == null) return;
+            
+            var clickedResource = currentProviderResources.FirstOrDefault(r => r.ResourceId == resourceId);
+            if (clickedResource == null) return;
+            
+            var resourceDailyStats = currentProviderResources
+                .Where(r => r.ResourceId == resourceId)
+                .OrderBy(r => r.Date)
+                .Select(r => new Provider
+                {
+                    ProviderId = r.ResourceId,
+                    Date = r.Date,
+                    SimpleBids = r.SimpleBids,
+                    TechnicalLinkedBids = r.TechnicalLinkedBids,
+                    MultipartBids = r.MultipartBids,
+                    ExclusiveBids = r.ExclusiveBids
+                })
+                .ToList();
+            
+            statisticsTitle = resourceId;
+            selectedDailyStats = resourceDailyStats;
+            
+            StateHasChanged();
+            
+            Console.WriteLine($"Resource {resourceId} clicked - showing statistics for {resourceDailyStats.Count} days");
+        });
+    }
+    
+    private async Task ClearMapMarkers()
+    {
+        await Js.InvokeVoidAsync("eval", @"
+            if (window.bidSightMarkers) {
+                window.bidSightMarkers.forEach(marker => marker.remove());
+                window.bidSightMarkers = [];
+            }
+        ");
+    }
+}

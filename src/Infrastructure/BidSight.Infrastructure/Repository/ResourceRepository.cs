@@ -50,4 +50,6 @@ public class ResourceRepository(ReadModelDbContext dbContext) : IResourceReposit
     {
         dbContext.SaveChanges();
     }
+    
+    
 }

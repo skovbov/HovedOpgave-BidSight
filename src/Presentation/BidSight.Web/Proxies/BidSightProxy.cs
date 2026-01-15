@@ -1,32 +1,33 @@
-﻿using System.Net.Http.Json;
+﻿﻿using System.Net.Http.Json;
+using BidSight.Web.Models;
 
 namespace BidSight.Web.Proxies;
 
 public class BidSightProxy(HttpClient client) : IBidSightProxy
 {
-    public async Task<Bids> GetAllBidsForProviders()
+    public async Task<List<Provider>> GetAllBidsForProviders()
     {
         // TODO Mangler
-        var respone = await client.GetAsync($"/bids");
-        respone.EnsureSuccessStatusCode();
+        var response = await client.GetAsync($"/providers");
+        response.EnsureSuccessStatusCode();
 
-        return await respone.Content.ReadFromJsonAsync<Bids>();
+        return await response.Content.ReadFromJsonAsync<List<Provider>>();
     }
 
-    public async Task<Bids> GetBidsForResource(string resourceId)
+    public async Task<List<Resource>> GetProviderResources(string providerId)
     {
-        // TODO Mangler
-        var respone = await client.GetAsync($"Mangler");
-        respone.EnsureSuccessStatusCode();
+        // TODO: Implementer dette API kald
+        var response = await client.GetAsync($"/resource/{providerId}");
+        response.EnsureSuccessStatusCode();
 
-        return await respone.Content.ReadFromJsonAsync<Bids>();
+        return await response.Content.ReadFromJsonAsync<List<Resource>>();
     }
 }
 
 public interface IBidSightProxy
 {
-    Task<Bids> GetAllBidsForProviders();
-    Task<Bids> GetBidsForResource(string resourceId);
+    Task<List<Provider>> GetAllBidsForProviders();
+    Task<List<Resource>> GetProviderResources(string providerId);
 }
 
 public record Bids(string Test);
