@@ -1,5 +1,5 @@
-﻿using BidSight.Application.Actors.BalancingServiceResourceActors.Commands;
-using BidSight.Application.Actors.BalancingServiceResourceActors.Models;
+﻿using Amazon.Auth.AccessControlPolicy;
+using BidSight.Application.Actors.BalancingServiceResourceActors.Commands;
 using BidSight.Application.Repository;
 using BidSight.Infrastructure.ReadModels;
 
@@ -25,26 +25,15 @@ public class ResourceRepository(ReadModelDbContext dbContext) : IResourceReposit
             };
             dbContext.Resources.Add(stats);
         }
-        IncrementCount(evt, stats);
+        IncrementBidCounts(evt, stats);
     }
 
-    private void IncrementCount(DocumentProcessed evt, ResourceReadModel stats)
+    private void IncrementBidCounts(DocumentProcessed evt, ResourceReadModel stats)
     {
-        switch (evt.BidType)
-        {
-            case BidType.Simple:
-                stats.SimpleBids++;
-                break;
-            case BidType.Technical:
-                stats.TechnicalLinkedBids++;
-                break;
-            case BidType.Multipart:
-                stats.MultipartBids++;
-                break;
-            case BidType.Exclusive:
-                stats.ExclusiveBids++;
-                break;
-        }
+        stats.ExclusiveBids += evt.BidTypeCounts.ExclusiveBids;
+        stats.MultipartBids += evt.BidTypeCounts.MultipartBids;
+        stats.SimpleBids += evt.BidTypeCounts.SimpleBids;
+        stats.TechnicalLinkedBids += evt.BidTypeCounts.TechnicalLinkedBids;
     }
     public void SaveChanges()
     {
