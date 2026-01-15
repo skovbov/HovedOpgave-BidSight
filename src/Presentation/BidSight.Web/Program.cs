@@ -13,7 +13,7 @@ builder.Services.AddHttpClient<IBidSightProxy, BidSightProxy>(client =>
 {
     client.BaseAddress = apiUrl != null
         ? new Uri(apiUrl)
-        : new Uri("/api/", UriKind.Relative);
+        : new Uri(builder.HostEnvironment.BaseAddress);
 });
 
 await builder.Build().RunAsync();
