@@ -68,7 +68,7 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
         try
         {
             await _kafkaControl.DrainAndShutdown(_kafkaCompletion);
-            //TODO Logging
+
         }
         catch (Exception e)
         {
