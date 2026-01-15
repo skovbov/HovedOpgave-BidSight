@@ -18,7 +18,7 @@ spec:
       
       containers:
         - name: bidsight-db-init
-          image: raskohovedopgave.azurecr.io/bidsight-db-init:1.0.1-ci.192
+          image: raskohovedopgave.azurecr.io/bidsight-db-init:1.0.1-ci.235
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
