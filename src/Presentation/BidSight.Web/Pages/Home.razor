@@ -33,10 +33,8 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // Hent alle providers med alle deres daglige data
         allProviderData = await Proxy.GetAllBidsForProviders();
         
-        // Lav en distinct liste af providers til sidebaren
         providerGroups = allProviderData
             .GroupBy(p => p.ProviderId)
             .Select(g => new ProviderGroup
@@ -82,17 +80,14 @@
     {
         if (provider.IsSelected)
         {
-            // Provider was just selected
             currentSelectedProviderId = provider.ProviderId;
             statisticsTitle = provider.ProviderId;
             
-            // Hent alle daglige stats for denne provider fra allProviderData
             selectedDailyStats = allProviderData?
                 .Where(p => p.ProviderId == provider.ProviderId)
                 .OrderBy(p => p.Date)
                 .ToList() ?? new List<Provider>();
             
-            // Kald API for at hente provider resources og plot dem på kortet
             currentProviderResources = await Proxy.GetProviderResources(provider.ProviderId);
             await PlotResourcesOnMap(currentProviderResources);
             
@@ -100,10 +95,8 @@
         }
         else
         {
-            // Provider was deselected
             if (currentSelectedProviderId == provider.ProviderId)
             {
-                // Clear everything
                 selectedDailyStats = null;
                 statisticsTitle = null;
                 currentSelectedProviderId = null;
@@ -123,7 +116,6 @@
         selectedDailyStats = null;
         statisticsTitle = null;
         
-        // Deselect the provider in the sidebar
         if (currentSelectedProviderId != null)
         {
             var provider = providerGroups?.FirstOrDefault(p => p.ProviderId == currentSelectedProviderId);
@@ -135,7 +127,6 @@
             currentProviderResources = null;
         }
         
-        // Fjern markers fra kortet
         await ClearMapMarkers();
         
         StateHasChanged();
@@ -143,13 +134,10 @@
     
     private async Task PlotResourcesOnMap(List<Resource> resources)
     {
-        // Clear existing markers first
         await ClearMapMarkers();
         
-        // Create a DotNetObjectReference to enable JS to call C# methods
         var dotNetRef = DotNetObjectReference.Create(this);
         
-        // Add new markers for each resource with click handler
         foreach (var resource in resources)
         {
             var resourceId = resource.ResourceId;
@@ -167,11 +155,9 @@
         {
             if (currentProviderResources == null) return;
             
-            // Find the clicked resource
             var clickedResource = currentProviderResources.FirstOrDefault(r => r.ResourceId == resourceId);
             if (clickedResource == null) return;
             
-            // Group resources by resourceId and date to get daily stats for this resource
             var resourceDailyStats = currentProviderResources
                 .Where(r => r.ResourceId == resourceId)
                 .OrderBy(r => r.Date)
@@ -186,7 +172,6 @@
                 })
                 .ToList();
             
-            // Update statistics box to show resource stats
             statisticsTitle = resourceId;
             selectedDailyStats = resourceDailyStats;
             
