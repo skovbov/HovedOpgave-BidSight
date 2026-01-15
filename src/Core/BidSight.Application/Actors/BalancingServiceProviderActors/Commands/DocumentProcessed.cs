@@ -1,4 +1,4 @@
-using BidSight.Application.Actors.BalancingServiceProviderActors.Models;
+using BidSight.Application.Actors.Shared.Models;
 
 namespace BidSight.Application.Actors.BalancingServiceProviderActors.Commands;
 

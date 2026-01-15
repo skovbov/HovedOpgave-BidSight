@@ -2,8 +2,9 @@ using Akka.Actor;
 using Akka.Persistence;
 using Akka.Persistence.Journal;
 using BidSight.Application.Actors.BalancingServiceProviderActors.Commands;
-using BidSight.Application.Actors.BalancingServiceProviderActors.Models;
 using BidSight.Application.Actors.BalancingServiceResourceActors;
+using BidSight.Application.Actors.Shared;
+using BidSight.Application.Actors.Shared.Models;
 using BidSight.Domain.Entities;
 
 namespace BidSight.Application.Actors.BalancingServiceProviderActors;
@@ -28,7 +29,7 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
         if (_state.HasProcessedDocument(cmd.DocumentId))
             return;
         
-        var bidTypeCounts = CalculateBidTypeCounts(cmd.Document.Bids);
+        var bidTypeCounts = CalculateBidTypes.CalculateBidTypeCounts(cmd.Document.Bids);
         
         var evtToPersist = new DocumentProcessed(
             ProviderId: cmd.Document.SenderMarketParticipantId,
@@ -64,45 +65,6 @@ public class BalancingServiceProviderActor : ReceivePersistentActor
         });
     }
     
-    private BidTypeCounts CalculateBidTypeCounts(List<Bid> bids)
-    {
-        var counts = new BidTypeCounts();
-
-        var seenMultipartIds = new HashSet<string>();
-        var seenExclusiveIds = new HashSet<string>();
-        var seenTechnicalIds = new HashSet<string>();
-
-        foreach (var bid in bids)
-        {
-            if (!string.IsNullOrEmpty(bid.ExclusiveBidsIdentification))
-            {
-                if (seenExclusiveIds.Add(bid.ExclusiveBidsIdentification))
-                {
-                    counts.ExclusiveBids++;
-                }
-            }
-            else if (!string.IsNullOrEmpty(bid.MultipartBidsIdentification))
-            {
-                if (seenMultipartIds.Add(bid.MultipartBidsIdentification))
-                {
-                    counts.MultipartBids++;
-                }
-            }
-            else if (!string.IsNullOrEmpty(bid.TechnicalLinkedBidsId))
-            {
-                if (seenTechnicalIds.Add(bid.TechnicalLinkedBidsId))
-                {
-                    counts.TechnicalLinkedBids++;
-                }
-            }
-            else
-            {
-                counts.SimpleBids++;
-            }
-        }
-        
-        return counts;
-    }
     
     public static IActorRef GetOrCreateActor(IUntypedActorContext context, string providerId)
     {

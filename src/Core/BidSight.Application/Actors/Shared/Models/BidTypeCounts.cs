@@ -1,4 +1,4 @@
-namespace BidSight.Application.Actors.BalancingServiceProviderActors.Models;
+namespace BidSight.Application.Actors.Shared.Models;
 
 public record BidTypeCounts
 {
