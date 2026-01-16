@@ -50,8 +50,10 @@ public class ProviderProjectionActor : ReceivePersistentActor
         var readJournal = PersistenceQuery
             .Get(Context.System)
             .ReadJournalFor<SqlReadJournal>(SqlReadJournal.Identifier);
+
+        var self = Self;
         
-        var sink = Sink.ActorRefWithAck<EventEnvelope>(Self,
+        var sink = Sink.ActorRefWithAck<EventEnvelope>(self,
             onInitMessage: new ProjectionStarting(),
             ackMessage: new ProjectionAck(),
             onCompleteMessage: new ProjectionCompleted(),
