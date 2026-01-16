@@ -51,7 +51,9 @@ public class ResourceProjectionActor : ReceivePersistentActor
             .Get(Context.System)
             .ReadJournalFor<SqlReadJournal>(SqlReadJournal.Identifier);
 
-        var sink = Sink.ActorRefWithAck<EventEnvelope>(Self,
+        var self = Self;
+        
+        var sink = Sink.ActorRefWithAck<EventEnvelope>(self,
             onInitMessage: new ProjectionStarting(),
             ackMessage: new ProjectionAck(),
             onCompleteMessage: new ProjectionCompleted(),
