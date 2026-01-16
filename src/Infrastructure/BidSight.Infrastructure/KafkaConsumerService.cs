@@ -45,7 +45,7 @@ public class KafkaConsumerService(ActorSystem actorSystem, IConfiguration config
         
         var (control, completion) = KafkaConsumer
             .CommittableSource(consumerSettings, Subscriptions.Topics(configuration["Kafka:Topic"]!))
-            .Throttle(1, TimeSpan.FromSeconds(1), 1, ThrottleMode.Shaping)
+            .Throttle(1, TimeSpan.FromMilliseconds(250), 1, ThrottleMode.Shaping)
             .SelectAsync(parallelism: 1, async message =>
             {
                 var documentIdDto = JsonSerializer.Deserialize<DocumentIdMessage>(message.Record.Message.Value);
